@@ -1,10 +1,12 @@
 extends Node2D
 
 @export var max_health: float = 100.0
-var current_health: float = max_health
+var current_health: float
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
+	current_health = max_health  # Initialize current_health with max_health
+	$TextureProgressBar.max_value = max_health
 	$TextureProgressBar.value = current_health
 
 func take_damage(damage: float) -> bool:

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://03xp6fxub6rd"]
 
-[ext_resource type="Script" path="res://Scenes/gameplay-assets/player_hurtbox/player_hurtbox.gd" id="1_vy2bb"]
+[ext_resource type="Script" path="res://Scenes/gameplay-assets/player_hurtbox/player-hurtbox.gd" id="1_vy2bb"]
 
 [node name="PlayerHurtbox" type="Area2D"]
 collision_layer = 0
