@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/healthbar/healthbar.tscn" id="hb"]
+[ext_resource type="Script" path="res://Scenes/magic/player/magic.gd" id="gd"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/magic_neutral.png" id="neutral"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/magic_walk_left.png" id="walk_left"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/magic_walk_right.png" id="walk_right"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/attacks/scratch.tscn" id="scr"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/attacks/tail_whip.tscn" id="tail"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/attacks/hairball.tscn" id="hair"]
+
+[sub_resource type="AtlasTexture" id="neutral_0"]
+atlas = ExtResource("neutral")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="neutral_1"]
+atlas = ExtResource("neutral")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="neutral_2"]
+atlas = ExtResource("neutral")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="neutral_3"]
+atlas = ExtResource("neutral")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="neutral_4"]
+atlas = ExtResource("neutral")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="neutral_5"]
+atlas = ExtResource("neutral")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_left_0"]
+atlas = ExtResource("walk_left")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_left_1"]
+atlas = ExtResource("walk_left")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_left_2"]
+atlas = ExtResource("walk_left")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_left_3"]
+atlas = ExtResource("walk_left")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_right_0"]
+atlas = ExtResource("walk_right")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_right_1"]
+atlas = ExtResource("walk_right")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_right_2"]
+atlas = ExtResource("walk_right")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_right_3"]
+atlas = ExtResource("walk_right")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("neutral_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_5")
+}],
+"loop": true,
+"name": &"neutral",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_left_3")
+}],
+"loop": true,
+"name": &"walk_left",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_3")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 6.0
+
+[node name="Magic" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+script = ExtResource("gd")
+scratch_scene = ExtResource("scr")
+tail_whip_scene = ExtResource("tail")
+hairball_scene = ExtResource("hair")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"neutral"
+autoplay = "neutral"
+
+[node name="healthbar" parent="." instance=ExtResource("hb")]
+position = Vector2(-8, 15)
+max_health = 100.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 6)
+shape = SubResource("body")
