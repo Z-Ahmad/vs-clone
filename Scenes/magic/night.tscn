@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://Audio/magic/caves.wav" id="music"]
 [ext_resource type="Script" path="res://Scenes/magic/night.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/player/magic.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/camera/camera_2d.tscn" id="3"]
@@ -142,3 +143,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("music")
+volume_db = -8.0
+autoplay = true
