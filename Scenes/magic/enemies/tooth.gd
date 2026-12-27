@@ -1,6 +1,6 @@
 extends CharacterBody2D
-## A loose tooth. Chases Magic (via the Movement component) and can only
-## hurt her at close range.
+## A loose tooth. Chases Magic (via the Movement component) and hurts
+## her while its Hurtbox touches her.
 ##
 ## Health is 60, so with the current attack damage it takes 3 scratches (20),
 ## 5 tail whips (12) or 7-10 hairballs (9 up close, 6 far away).
@@ -11,13 +11,12 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 
 @export var movement_speed := 38.0
 @export var damage := 10.0
-@export var attack_reach := 20.0
-@export var attack_cooldown := 0.9
-## Pause between reaching Magic and the first bite.
-@export var attack_windup := 0.7
+## Touching Magic hurts at once, then again this often while still touching.
+@export var damage_interval := 0.9
 @export var animation_fps := 6.0
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var hurtbox: Area2D = $Hurtbox
 @onready var flash := HitFlash.new($Sprite2D, Color.RED)
 @onready var magic: Node2D = get_tree().get_first_node_in_group("player")
 
@@ -39,12 +38,11 @@ func _physics_process(delta: float) -> void:
 	if magic == null or magic.is_dead:
 		$Movement.movement_speed = 0.0
 		return
-	var in_reach := global_position.distance_to(magic.global_position) <= attack_reach
-	$Movement.movement_speed = 0.0 if in_reach else movement_speed
-	if not in_reach:
-		_cooldown = maxf(_cooldown, attack_windup)
-	elif _cooldown <= 0:
-		_cooldown = attack_cooldown
+	var touching := hurtbox.overlaps_body(magic)
+	# Stop on contact so Teeth crowd around Magic instead of covering her.
+	$Movement.movement_speed = 0.0 if touching else movement_speed
+	if touching and _cooldown <= 0:
+		_cooldown = damage_interval
 		magic.take_damage(damage)
 
 
