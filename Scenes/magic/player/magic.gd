@@ -4,6 +4,10 @@ extends CharacterBody2D
 signal health_changed(current: float, maximum: float)
 signal died
 
+## Moving within this many degrees of straight up or down counts as walking
+## forward instead of sideways.
+const FRONT_ANGLE = 25.0
+
 @export var movement_speed := 85.0
 ## Short grace period after a hit so a crowd can't delete her instantly.
 @export var invulnerable_time := 0.4
@@ -55,10 +59,13 @@ func _physics_process(delta: float) -> void:
 func _move() -> void:
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	velocity = direction * movement_speed * move_scale()
-	if direction.x != 0:
+	var walking_front := absf(direction.x) <= absf(direction.y) * tan(deg_to_rad(FRONT_ANGLE))
+	if not walking_front:
 		facing_left = direction.x < 0
 	if direction == Vector2.ZERO:
 		animated_sprite.play("neutral")
+	elif walking_front:
+		animated_sprite.play("walk_front")
 	else:
 		animated_sprite.play("walk_left" if facing_left else "walk_right")
 	move_and_slide()

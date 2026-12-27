@@ -31,6 +31,13 @@ const RESTART_DELAY = 0.6
 ## minute's, once the first health_growth_from seconds are over.
 @export var health_growth := 0.12
 @export var health_growth_from := 60.0
+## Enemies also get faster by this much of their normal speed every minute, up
+## to max_speed_scale times as fast.
+@export var speed_growth := 0.1
+@export var max_speed_scale := 2.5
+## Enemies left this far beyond where new ones appear are moved to the other
+## side of the screen, so they can't be outrun for good.
+@export var straggler_margin := 40.0
 ## XP needed for the first level-up, and how much more each one after needs.
 @export var first_level_xp := 3
 @export var xp_growth := 2
@@ -81,6 +88,7 @@ func _process(delta: float) -> void:
 		return
 	elapsed += delta
 	$HUD/Safe/Time.text = "%d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
+	_move_stragglers()
 	_spawn_timer -= delta
 	if _spawn_timer <= 0:
 		_spawn_timer = spawn_interval()
@@ -113,14 +121,39 @@ func enemy_health_scale() -> float:
 	return pow(1.0 + health_growth, maxf(elapsed - health_growth_from, 0.0) / 60.0)
 
 
+func enemy_speed_scale() -> float:
+	return minf(1.0 + speed_growth * elapsed / 60.0, max_speed_scale)
+
+
+func _half_screen() -> Vector2:
+	return get_viewport_rect().size / camera.zoom / 2.0
+
+
+## New enemies appear this far from Magic, always just off screen.
+func _spawn_distance() -> float:
+	return maxf(spawn_radius, _half_screen().length() + 20.0)
+
+
+## Moves enemies that Magic has left behind to just off screen ahead of her.
+func _move_stragglers() -> void:
+	var edge := _half_screen() + Vector2(24, 24)
+	for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
+		var to_magic: Vector2 = magic.global_position - enemy.global_position
+		if to_magic.length() < _spawn_distance() + straggler_margin:
+			continue
+		var direction := to_magic.normalized().rotated(randf_range(-0.6, 0.6))
+		var reach := minf(edge.x / maxf(absf(direction.x), 0.001), edge.y / maxf(absf(direction.y), 0.001))
+		enemy.global_position = magic.global_position + direction * reach
+		enemy.speed_scale = enemy_speed_scale()
+
+
 func _spawn_enemy() -> void:
 	if get_tree().get_nodes_in_group("enemy").size() >= max_enemies:
 		return
 	var enemy := _pick_enemy().instantiate()
 	enemy.get_node("healthbar").max_health *= enemy_health_scale()
-	var half_screen := get_viewport_rect().size / camera.zoom / 2.0
-	var distance := maxf(spawn_radius, half_screen.length() + 20.0)
-	enemy.position = magic.position + Vector2.from_angle(randf() * TAU) * distance
+	enemy.speed_scale = enemy_speed_scale()
+	enemy.position = magic.position + Vector2.from_angle(randf() * TAU) * _spawn_distance()
 	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
 	$Entities.add_child(enemy)
 

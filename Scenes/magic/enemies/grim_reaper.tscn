@@ -16,6 +16,7 @@ motion_mode = 1
 script = ExtResource("1")
 movement_speed = 32.0
 turns = true
+number_height = 27.0
 treat_chance = 0.2
 gem_chance = 0.85
 gem_value = 3

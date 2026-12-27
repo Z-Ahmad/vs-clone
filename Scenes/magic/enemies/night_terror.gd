@@ -12,6 +12,8 @@ const KNOCKBACK_FADE = 8.0
 const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 
 @export var movement_speed := 38.0
+## Raised over the night by the main scene.
+@export var speed_scale := 1.0
 @export var damage := 10.0
 ## Touching Magic hurts at once, then again this often while still touching.
 @export var damage_interval := 0.9
@@ -25,6 +27,8 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var animation_fps := 6.0
 ## Only needed when the sheet has several rows. 0 works it out from the sheet.
 @export var frame_count := 0
+## How far above its middle the damage numbers appear.
+@export var number_height := 14.0
 ## Mirrors the sprite to face Magic. The sheet must be drawn facing right.
 @export var turns := false
 
@@ -72,7 +76,7 @@ func _physics_process(delta: float) -> void:
 	var touching := hurtbox.overlaps_body(magic)
 	var throwing := _can_throw()
 	# Stop on contact so enemies crowd around Magic instead of covering her.
-	$Movement.movement_speed = 0.0 if touching or throwing else movement_speed
+	$Movement.movement_speed = 0.0 if touching or throwing else movement_speed * speed_scale
 	if touching and _cooldown <= 0:
 		_cooldown = damage_interval
 		magic.take_damage(damage)
@@ -107,6 +111,7 @@ func take_damage(amount: float) -> void:
 	if is_dead:
 		return
 	flash.play()
+	DamageNumber.spawn(get_tree().current_scene, global_position + Vector2(0, -number_height), amount)
 	is_dead = $healthbar.take_damage(amount)
 	if is_dead:
 		_die()

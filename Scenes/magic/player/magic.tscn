@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Sprites/magic/magic_neutral.png" id="neutral"]
 [ext_resource type="Texture2D" path="res://Sprites/magic/magic_walk_left.png" id="walk_left"]
 [ext_resource type="Texture2D" path="res://Sprites/magic/magic_walk_right.png" id="walk_right"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/magic_walk_front.png" id="walk_front"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/scratch.tscn" id="scr"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/tail_whip.tscn" id="tail"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/hairball.tscn" id="hair"]
@@ -85,6 +86,22 @@ region = Rect2(128, 0, 64, 64)
 atlas = ExtResource("walk_right")
 region = Rect2(192, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="walk_front_0"]
+atlas = ExtResource("walk_front")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_1"]
+atlas = ExtResource("walk_front")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_2"]
+atlas = ExtResource("walk_front")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_3"]
+atlas = ExtResource("walk_front")
+region = Rect2(192, 0, 64, 64)
+
 [sub_resource type="SpriteFrames" id="frames"]
 animations = [{
 "frames": [{
@@ -157,6 +174,23 @@ animations = [{
 }],
 "loop": true,
 "name": &"walk_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_3")
+}],
+"loop": true,
+"name": &"walk_front",
 "speed": 8.0
 }]
 
