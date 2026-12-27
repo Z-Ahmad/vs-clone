@@ -11,59 +11,79 @@
 
 [sub_resource type="AtlasTexture" id="neutral_0"]
 atlas = ExtResource("neutral")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="neutral_1"]
 atlas = ExtResource("neutral")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="neutral_2"]
 atlas = ExtResource("neutral")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="neutral_3"]
 atlas = ExtResource("neutral")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="neutral_4"]
 atlas = ExtResource("neutral")
-region = Rect2(128, 0, 32, 32)
+region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="neutral_5"]
 atlas = ExtResource("neutral")
-region = Rect2(160, 0, 32, 32)
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_6"]
+atlas = ExtResource("neutral")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_7"]
+atlas = ExtResource("neutral")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_8"]
+atlas = ExtResource("neutral")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_9"]
+atlas = ExtResource("neutral")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_10"]
+atlas = ExtResource("neutral")
+region = Rect2(128, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_left_0"]
 atlas = ExtResource("walk_left")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_left_1"]
 atlas = ExtResource("walk_left")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_left_2"]
 atlas = ExtResource("walk_left")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_left_3"]
 atlas = ExtResource("walk_left")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_right_0"]
 atlas = ExtResource("walk_right")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_right_1"]
 atlas = ExtResource("walk_right")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_right_2"]
 atlas = ExtResource("walk_right")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="walk_right_3"]
 atlas = ExtResource("walk_right")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="SpriteFrames" id="frames"]
 animations = [{
@@ -85,10 +105,25 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("neutral_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_10")
 }],
 "loop": true,
 "name": &"neutral",
-"speed": 6.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -136,6 +171,7 @@ tail_whip_scene = ExtResource("tail")
 hairball_scene = ExtResource("hair")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, 3)
 sprite_frames = SubResource("frames")
 animation = &"neutral"
 autoplay = "neutral"

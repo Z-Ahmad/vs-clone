@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/magic/enemies/night_terror.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/data_center.png" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/movement/movement.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/healthbar/healthbar.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/enemies/ai_hand.tscn" id="5"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 16.0
+
+[node name="DataCenter" type="CharacterBody2D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 4
+motion_mode = 1
+script = ExtResource("1")
+movement_speed = 16.0
+animation_fps = 8.0
+frame_count = 11
+throw_range = 150.0
+throw_interval = 3.0
+projectile_scene = ExtResource("5")
+
+[node name="Movement" parent="." instance=ExtResource("3")]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 4
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2")
+hframes = 8
+vframes = 2
+
+[node name="healthbar" parent="." instance=ExtResource("4")]
+position = Vector2(-8, 29)
+max_health = 180.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("shape")

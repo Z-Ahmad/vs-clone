@@ -1,7 +1,13 @@
 extends Node2D
-## Main scene: spawns Teeth around Magic, tracks kills and unlocks attacks.
+## Main scene: spawns night terrors around Magic, tracks kills and unlocks attacks.
 
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
+## Tougher enemies join over time. "from" is seconds into the night, "chance"
+## is how often a spawn is this enemy, and "limit" is how many can be alive.
+const SPECIALS = [
+	{"scene": preload("res://Scenes/magic/enemies/data_center.tscn"), "from": 90.0, "chance": 0.08, "limit": 2},
+	{"scene": preload("res://Scenes/magic/enemies/grim_reaper.tscn"), "from": 40.0, "chance": 0.15, "limit": 4},
+]
 const FLOOR_TILE = 64.0
 
 ## Kills needed for each extra attack. Scratch is available from the start.
@@ -10,13 +16,13 @@ const UNLOCKS = {5: "tail_whip", 15: "hairball"}
 const RESTART_DELAY = 0.6
 const ATTACK_NAMES = {"tail_whip": "Tail Whip", "hairball": "Hairball"}
 
-## Teeth appear at least this far away, and always just off screen.
+## Enemies appear at least this far away, and always just off screen.
 @export var spawn_radius := 200.0
 @export var slowest_spawn := 1.8
 @export var fastest_spawn := 0.45
 ## Seconds until spawning reaches its fastest rate.
 @export var ramp_time := 150.0
-@export var max_teeth := 60
+@export var max_enemies := 60
 
 @onready var magic = $Entities/Magic
 @onready var camera: Camera2D = $Camera2D
@@ -60,7 +66,7 @@ func _process(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer <= 0:
 		_spawn_timer = lerpf(slowest_spawn, fastest_spawn, minf(elapsed / ramp_time, 1.0))
-		_spawn_tooth()
+		_spawn_enemy()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,18 +75,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene()
 
 
-func _spawn_tooth() -> void:
-	if get_tree().get_nodes_in_group("enemy").size() >= max_teeth:
+func _spawn_enemy() -> void:
+	if get_tree().get_nodes_in_group("enemy").size() >= max_enemies:
 		return
-	var tooth := TOOTH.instantiate()
+	var enemy := _pick_enemy().instantiate()
 	var half_screen := get_viewport_rect().size / camera.zoom / 2.0
 	var distance := maxf(spawn_radius, half_screen.length() + 20.0)
-	tooth.position = magic.position + Vector2.from_angle(randf() * TAU) * distance
-	tooth.defeated.connect(_on_tooth_defeated)
-	$Entities.add_child(tooth)
+	enemy.position = magic.position + Vector2.from_angle(randf() * TAU) * distance
+	enemy.defeated.connect(_on_enemy_defeated)
+	$Entities.add_child(enemy)
 
 
-func _on_tooth_defeated() -> void:
+func _pick_enemy() -> PackedScene:
+	for special in SPECIALS:
+		if elapsed < special.from or randf() > special.chance:
+			continue
+		var alive := get_tree().get_nodes_in_group("enemy").filter(
+			func(enemy): return enemy.scene_file_path == special.scene.resource_path)
+		if alive.size() < special.limit:
+			return special.scene
+	return TOOTH
+
+
+func _on_enemy_defeated() -> void:
 	kills += 1
 	if UNLOCKS.has(kills):
 		var attack: String = UNLOCKS[kills]
@@ -91,7 +108,7 @@ func _on_tooth_defeated() -> void:
 
 
 func _update_kills() -> void:
-	$HUD/Safe/Kills.text = "Teeth: %d" % kills
+	$HUD/Safe/Kills.text = "Terrors: %d" % kills
 	$HUD/Safe/Next.text = ""
 	for needed in UNLOCKS:
 		if kills < needed:
@@ -115,7 +132,7 @@ func _on_health_changed(current: float, maximum: float) -> void:
 
 func _on_magic_died() -> void:
 	var prompt := "Tap" if DisplayServer.is_touchscreen_available() else "Press Space or Enter"
-	$HUD/GameOver/Label.text = "The night terrors won...\n\nYou lasted %s and pulled %d teeth\n\n%s to try again" % [$HUD/Safe/Time.text, kills, prompt]
+	$HUD/GameOver/Label.text = "The night terrors won...\n\nYou lasted %s and beat %d terrors\n\n%s to try again" % [$HUD/Safe/Time.text, kills, prompt]
 	$HUD/GameOver.show()
 	await get_tree().create_timer(RESTART_DELAY).timeout
 	_can_restart = true

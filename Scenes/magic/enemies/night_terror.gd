@@ -1,0 +1,108 @@
+class_name NightTerror
+extends CharacterBody2D
+## Any enemy. Chases Magic (via the Movement component) and hurts her while
+## its Hurtbox touches her. Give it a projectile_scene and it also keeps its
+## distance and throws things.
+
+signal defeated
+
+const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
+
+@export var movement_speed := 38.0
+@export var damage := 10.0
+## Touching Magic hurts at once, then again this often while still touching.
+@export var damage_interval := 0.9
+@export var animation_fps := 6.0
+## Only needed when the sheet has several rows. 0 works it out from the sheet.
+@export var frame_count := 0
+## Optional sheets for enemies drawn facing each way.
+@export var texture_left: Texture2D
+@export var texture_right: Texture2D
+
+@export_group("Ranged attack")
+## Leave empty for enemies that only hurt by touching.
+@export var projectile_scene: PackedScene
+## Stops approaching and starts throwing once this close (and on screen).
+@export var throw_range := 0.0
+@export var throw_interval := 2.0
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var hurtbox: Area2D = $Hurtbox
+@onready var flash := HitFlash.new($Sprite2D, Color.RED)
+@onready var magic: Node2D = get_tree().get_first_node_in_group("player")
+
+var is_dead := false
+var _cooldown := 0.0
+var _throw_timer := 0.6
+var _animation_time := randf()
+
+
+func _ready() -> void:
+	if frame_count == 0:
+		# One row of square frames, however many there are.
+		sprite.hframes = maxi(1, sprite.texture.get_width() / sprite.texture.get_height())
+		frame_count = sprite.hframes
+
+
+func _physics_process(delta: float) -> void:
+	_animation_time += delta
+	sprite.frame = int(_animation_time * animation_fps) % frame_count
+	_cooldown -= delta
+
+	if magic == null or magic.is_dead:
+		$Movement.movement_speed = 0.0
+		return
+	if texture_left and texture_right:
+		var facing_left := magic.global_position.x < global_position.x
+		sprite.texture = texture_left if facing_left else texture_right
+	var touching := hurtbox.overlaps_body(magic)
+	var throwing := _can_throw()
+	# Stop on contact so enemies crowd around Magic instead of covering her.
+	$Movement.movement_speed = 0.0 if touching or throwing else movement_speed
+	if touching and _cooldown <= 0:
+		_cooldown = damage_interval
+		magic.take_damage(damage)
+	if throwing:
+		_throw_timer -= delta
+		if _throw_timer <= 0:
+			_throw_timer = throw_interval
+			_throw()
+
+
+func _can_throw() -> bool:
+	if projectile_scene == null:
+		return false
+	if global_position.distance_to(magic.global_position) > throw_range:
+		return false
+	# Never attack from off screen, where the player can't see it coming.
+	return get_viewport_rect().has_point(get_global_transform_with_canvas().origin)
+
+
+func _throw() -> void:
+	var projectile := projectile_scene.instantiate() as Node2D
+	projectile.position = global_position
+	projectile.rotation = global_position.direction_to(magic.global_position).angle()
+	get_tree().current_scene.add_child(projectile)
+
+
+func take_damage(amount: float) -> void:
+	if is_dead:
+		return
+	flash.play()
+	is_dead = $healthbar.take_damage(amount)
+	if is_dead:
+		_die()
+
+
+func _die() -> void:
+	remove_from_group("enemy")
+	defeated.emit()
+	$Movement.set_physics_process(false)
+	set_physics_process(false)
+	$CollisionShape2D.set_deferred("disabled", true)
+	# Let the red flash of the killing blow show before the poof.
+	await get_tree().create_timer(HitFlash.DURATION, false).timeout
+	var poof := POOF.instantiate()
+	poof.position = global_position
+	get_tree().current_scene.add_child(poof)
+	queue_free()
