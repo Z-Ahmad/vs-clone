@@ -57,7 +57,8 @@ const RESTART_DELAY = 0.6
 
 @onready var magic = $Entities/Magic
 @onready var camera: Camera2D = $Camera2D
-@onready var icons := {"tail_whip": $HUD/Safe/Attacks/TailWhip, "hairball": $HUD/Safe/Attacks/Hairball}
+@onready var icons := {"tail_whip": $HUD/Safe/Attacks/TailWhip, "hairball": $HUD/Safe/Attacks/Hairball,
+	"scratch": $HUD/Safe/Attacks/Scratch, "bananarang": $HUD/Safe/Attacks/Bananarang}
 
 var kills := 0
 var level := 1
@@ -73,8 +74,7 @@ func _ready() -> void:
 	$HUD/Safe/Hearts.setup(magic.healthbar.current_health, magic.healthbar.max_health)
 	magic.health_changed.connect(_on_health_changed)
 	magic.died.connect(_on_magic_died)
-	for icon in icons.values():
-		icon.modulate.a = 0.2
+	_show_owned_weapons()
 	_update_kills()
 	_update_xp()
 	$HUD/LevelUp.chosen.connect(_on_upgrade_chosen)
@@ -83,6 +83,23 @@ func _ready() -> void:
 	$HUD/Safe/Pause.pressed.connect(_open_pause_menu)
 	get_viewport().size_changed.connect(_fit_safe_area)
 	_fit_safe_area()
+	_choose_cat()
+
+
+## Every run starts by choosing a cat.
+func _choose_cat() -> void:
+	_pause()
+	$HUD/CatSelect.open()
+	var id: String = await $HUD/CatSelect.chosen
+	magic.become(id)
+	_show_owned_weapons()
+	get_tree().paused = false
+
+
+func _show_owned_weapons() -> void:
+	for id: String in icons:
+		icons[id].modulate.a = 1.0 if magic.level(id) > 0 else 0.2
+	$HUD/Safe/Attacks.move_child(icons[Cats.ALL[magic.cat].weapon], 0)
 
 
 ## Keeps the HUD clear of the notch and rounded corners on phones.
@@ -288,8 +305,7 @@ func _try_level_up() -> void:
 func _on_upgrade_chosen(id: String) -> void:
 	if Upgrades.ALL.has(id):
 		magic.take_upgrade(id)
-		if icons.has(id):
-			icons[id].modulate.a = 1.0
+		_show_owned_weapons()
 	else:
 		magic.heal(NAP_HEAL)
 	get_tree().paused = false

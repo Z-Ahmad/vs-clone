@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://Scenes/magic/ui/pause_menu.gd" id="10"]
 [ext_resource type="Script" path="res://Scenes/magic/ui/hearts.gd" id="11"]
 [ext_resource type="Script" path="res://Scenes/magic/ui/hitboxes.gd" id="12"]
+[ext_resource type="Script" path="res://Scenes/magic/ui/cat_select.gd" id="13"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/bananarang.png" id="14"]
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 bg_color = Color(0.1, 0.08, 0.16, 1)
@@ -143,7 +145,7 @@ script = ExtResource("11")
 [node name="Attacks" type="HBoxContainer" parent="HUD/Safe"]
 offset_left = 8.0
 offset_top = 44.0
-offset_right = 112.0
+offset_right = 148.0
 offset_bottom = 76.0
 
 [node name="Scratch" type="TextureRect" parent="HUD/Safe/Attacks"]
@@ -157,6 +159,10 @@ texture = ExtResource("6")
 [node name="Hairball" type="TextureRect" parent="HUD/Safe/Attacks"]
 layout_mode = 2
 texture = ExtResource("7")
+
+[node name="Bananarang" type="TextureRect" parent="HUD/Safe/Attacks"]
+layout_mode = 2
+texture = ExtResource("14")
 
 [node name="Time" type="Label" parent="HUD/Safe"]
 anchor_left = 0.5
@@ -238,6 +244,43 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="HUD/LevelUp"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -85.0
+offset_right = 260.0
+offset_bottom = 85.0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CatSelect" type="ColorRect" parent="HUD"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("menu")
+color = Color(0.05, 0.03, 0.1, 0.85)
+script = ExtResource("13")
+
+[node name="Title" type="Label" parent="HUD/CatSelect"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -130.0
+offset_right = 200.0
+offset_bottom = -98.0
+theme_override_font_sizes/font_size = 20
+text = "Choose your cat"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="HUD/CatSelect"]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0.5

@@ -1,5 +1,6 @@
 extends CharacterBody2D
-## Magic the cat. Moves with the ui_* actions and attacks automatically.
+## The cat being played. Moves with the ui_* actions and attacks automatically.
+## Magic unless the main scene calls become() with another one from cats.gd.
 
 signal health_changed(current: float, maximum: float)
 signal died
@@ -27,14 +28,19 @@ const FRONT_ANGLE = 25.0
 @export var scratch_scene: PackedScene
 @export var tail_whip_scene: PackedScene
 @export var hairball_scene: PackedScene
+@export var bananarang_scene: PackedScene
+## When several bananarangs are ready, wait this long between throws.
+@export var bananarang_gap := 0.25
 
 # "range" is how close a target must be before the attack fires. The tail whip
 # has none: it never aims, and swings whenever it is ready.
-# "timer" counts down the seconds until it can fire again.
+# "timer" counts down the seconds until it can fire again. Bananarangs have a
+# timer each instead, and it only starts once that one has been caught.
 @onready var attacks := {
-	"scratch": {"scene": scratch_scene, "range": 40.0, "cooldown": 0.5, "timer": 0.0, "unlocked": true},
+	"scratch": {"scene": scratch_scene, "range": 40.0, "cooldown": 0.5, "timer": 0.0, "unlocked": false},
 	"tail_whip": {"scene": tail_whip_scene, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
 	"hairball": {"scene": hairball_scene, "range": 170.0, "cooldown": 0.8, "timer": 0.0, "unlocked": false},
+	"bananarang": {"scene": bananarang_scene, "range": 135.0, "cooldown": 0.6, "timer": 0.0, "unlocked": false},
 }
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -42,11 +48,31 @@ const FRONT_ANGLE = 25.0
 @onready var flash := HitFlash.new($AnimatedSprite2D, Color.WHITE)
 
 ## Upgrades taken so far and how many times, such as {"bigger": 2}.
-## She starts with Scratch, so its own upgrades can be offered.
-var levels := {"scratch": 1}
+## The starting weapon counts, so its own upgrades can be offered.
+var levels := {}
 var facing_left := false
 var is_dead := false
+var cat := ""
 var _invulnerable := 0.0
+## Seconds until each bananarang can be thrown. INF while it is in the air.
+var _bananarang_timers: Array[float] = []
+var _bananarang_wait := 0.0
+
+
+func _ready() -> void:
+	if cat == "":
+		become("magic")
+
+
+## Starts over as this cat, with only its own weapon.
+func become(id: String) -> void:
+	cat = id
+	animated_sprite.sprite_frames = Cats.ALL[id].frames
+	animated_sprite.play("neutral")
+	levels = {}
+	for attack: Dictionary in attacks.values():
+		attack.unlocked = false
+	take_upgrade(Cats.ALL[id].weapon)
 
 
 func _physics_process(delta: float) -> void:
@@ -63,12 +89,17 @@ func _move() -> void:
 	var walking_front := absf(direction.x) <= absf(direction.y) * tan(deg_to_rad(FRONT_ANGLE))
 	if not walking_front:
 		facing_left = direction.x < 0
+	# Cats without a drawing for walking left use the mirrored right one.
+	animated_sprite.flip_h = false
 	if direction == Vector2.ZERO:
 		animated_sprite.play("neutral")
 	elif walking_front:
 		animated_sprite.play("walk_front")
+	elif facing_left and animated_sprite.sprite_frames.has_animation("walk_left"):
+		animated_sprite.play("walk_left")
 	else:
-		animated_sprite.play("walk_left" if facing_left else "walk_right")
+		animated_sprite.play("walk_right")
+		animated_sprite.flip_h = facing_left
 	move_and_slide()
 
 
@@ -76,6 +107,9 @@ func _update_attacks(delta: float) -> void:
 	var target := _nearest_enemy()
 	for id: String in attacks:
 		var attack: Dictionary = attacks[id]
+		if id == "bananarang":
+			_update_bananarangs(delta, target)
+			continue
 		attack.timer -= delta
 		if not attack.unlocked or attack.timer > 0:
 			continue
@@ -84,13 +118,40 @@ func _update_attacks(delta: float) -> void:
 			if target == null or not _in_range(id, target):
 				continue
 			direction = global_position.direction_to(target.global_position)
-		attack.timer = attack.cooldown * cooldown_scale()
+		attack.timer = weapon_cooldown(id)
 		_attack(id, direction)
 
 
+## Throws at most one at a time, however many are ready.
+func _update_bananarangs(delta: float, target: Node2D) -> void:
+	if not attacks.bananarang.unlocked:
+		return
+	while _bananarang_timers.size() < 1 + level("more_bananarangs"):
+		_bananarang_timers.append(0.0)
+	_bananarang_wait -= delta
+	for i in _bananarang_timers.size():
+		_bananarang_timers[i] -= delta
+	if _bananarang_wait > 0 or target == null or not _in_range("bananarang", target):
+		return
+	for i in _bananarang_timers.size():
+		if _bananarang_timers[i] <= 0:
+			_bananarang_wait = bananarang_gap
+			_bananarang_timers[i] = INF
+			var banana: Bananarang = _spawn("bananarang", global_position.direction_to(target.global_position))
+			banana.position = global_position
+			banana.thrower = self
+			banana.caught.connect(_on_bananarang_caught.bind(i))
+			get_tree().current_scene.add_child(banana)
+			return
+
+
+func _on_bananarang_caught(index: int) -> void:
+	_bananarang_timers[index] = weapon_cooldown("bananarang")
+
+
 func _in_range(id: String, target: Node2D) -> bool:
-	# Scratch reaches farther as it grows. Hairballs just get fatter.
-	var reach: float = attacks[id].range * (1.0 if id == "hairball" else weapon_size())
+	# Scratch reaches farther as it grows. Things that fly just get fatter.
+	var reach: float = attacks[id].range * (weapon_size() if id == "scratch" else 1.0)
 	return global_position.distance_to(target.global_position) <= reach
 
 
@@ -167,11 +228,20 @@ func cooldown_scale() -> float:
 	return 1.0 / (1.0 + Upgrades.ATTACK_SPEED_STEP * level("attack_speed"))
 
 
+## Seconds between attacks. For a bananarang, from catching it to throwing it.
+func weapon_cooldown(id: String) -> float:
+	var seconds: float = attacks[id].cooldown * cooldown_scale()
+	if id == "bananarang":
+		seconds /= 1.0 + Upgrades.CATCH_STEP * level("bananarang_cooldown")
+	return seconds
+
+
 ## One line for the pause menu, such as "20 damage every 0.5s".
 func describe_attack(id: String) -> String:
 	var attack: MagicAttack = attacks[id].scene.instantiate()
 	attack.scale_damage(weapon_damage(id))
-	var text := "%s damage every %ss" % [attack.damage_text(), MagicAttack.short_number(attacks[id].cooldown * cooldown_scale())]
+	var wording := "%s damage, %ss after a catch" if id == "bananarang" else "%s damage every %ss"
+	var text := wording % [attack.damage_text(), MagicAttack.short_number(weapon_cooldown(id))]
 	attack.free()
 	return text
 
