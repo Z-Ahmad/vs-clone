@@ -12,7 +12,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("1")
 speed = 110.0
-damage = 10.0
 reach = 130.0
 spin = 2.0
 

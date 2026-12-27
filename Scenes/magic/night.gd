@@ -14,7 +14,7 @@ const SPECIALS = [
 const FLOOR_TILE = 64.0
 
 const CHOICES = 3
-const NAP_HEAL = 30.0
+const NAP_HEAL = 3.0
 ## Stops a finger that was steering from restarting the game by accident.
 const RESTART_DELAY = 0.6
 
@@ -55,6 +55,7 @@ var _can_restart := false
 
 
 func _ready() -> void:
+	$HUD/Safe/Hearts.setup(magic.healthbar.current_health, magic.healthbar.max_health)
 	magic.health_changed.connect(_on_health_changed)
 	magic.died.connect(_on_magic_died)
 	for icon in icons.values():
@@ -252,15 +253,13 @@ func _on_upgrade_chosen(id: String) -> void:
 
 
 func _update_xp() -> void:
-	$HUD/Safe/XP.max_value = xp_needed()
-	$HUD/Safe/XP.value = xp
+	$HUD/XP.max_value = xp_needed()
+	$HUD/XP.value = xp
 	$HUD/Safe/Level.text = "Level %d" % level
 
 
-func _on_health_changed(current: float, maximum: float) -> void:
-	$HUD/Safe/Health.max_value = maximum
-	$HUD/Safe/Health.value = current
-	$HUD/Safe/Health/Label.text = "%d / %d" % [current, maximum]
+func _on_health_changed(current: float, _maximum: float) -> void:
+	$HUD/Safe/Hearts.change(current)
 
 
 func _on_magic_died() -> void:

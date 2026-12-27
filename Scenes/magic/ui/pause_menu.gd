@@ -17,6 +17,7 @@ func _ready() -> void:
 	$Columns/Buttons/Resume.pressed.connect(resumed.emit)
 	$Columns/Buttons/Restart.pressed.connect(restarted.emit)
 	$Columns/Buttons/Sound.pressed.connect(_toggle_sound)
+	$Columns/Buttons/Hitboxes.pressed.connect(_toggle_hitboxes)
 
 
 ## The game itself ignores keys while paused, so Escape is handled here.
@@ -30,6 +31,7 @@ func open(magic: Node2D) -> void:
 	_show_stats(magic)
 	_show_weapons(magic)
 	_update_sound()
+	_update_hitboxes()
 	show()
 	if not DisplayServer.is_touchscreen_available():
 		$Columns/Buttons/Resume.grab_focus()
@@ -37,7 +39,7 @@ func open(magic: Node2D) -> void:
 
 func _show_stats(magic: Node2D) -> void:
 	_clear(stats)
-	_add_stat("Health", "%d / %d" % [magic.healthbar.current_health, magic.healthbar.max_health])
+	_add_stat("Hearts", "%d / %d" % [magic.healthbar.current_health, magic.healthbar.max_health])
 	_add_stat("Move Speed", _percent(magic.move_scale()), magic.move_scale() != 1.0)
 	_add_stat("Cooldown", _percent(magic.cooldown_scale()), magic.cooldown_scale() != 1.0)
 	_add_stat("Damage", "x" + MagicAttack.short_number(magic.damage_multiplier), magic.damage_multiplier != 1.0)
@@ -103,6 +105,15 @@ func _clear(container: Container) -> void:
 func _toggle_sound() -> void:
 	AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 	_update_sound()
+
+
+func _toggle_hitboxes() -> void:
+	Hitboxes.showing = not Hitboxes.showing
+	_update_hitboxes()
+
+
+func _update_hitboxes() -> void:
+	$Columns/Buttons/Hitboxes.text = "Hitboxes: on" if Hitboxes.showing else "Hitboxes: off"
 
 
 func _update_sound() -> void:

@@ -6,7 +6,7 @@ signal chosen(id: String)
 ## Ignores taps for a moment, so a finger that was steering can't choose.
 const TAP_DELAY = 0.35
 const MAGIC_FACE = preload("res://Sprites/magic/magic_neutral.png")
-const NAP = {"name": "Cat Nap", "text": "Heal 30 health", "icon": null}
+const NAP = {"name": "Cat Nap", "text": "Heal 3 hearts", "icon": null}
 
 
 func offer(level: int, ids: Array[String], levels: Dictionary) -> void:

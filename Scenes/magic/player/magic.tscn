@@ -211,8 +211,9 @@ animation = &"neutral"
 autoplay = "neutral"
 
 [node name="healthbar" parent="." instance=ExtResource("hb")]
+visible = false
 position = Vector2(-8, 15)
-max_health = 100.0
+max_health = 9.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 6)

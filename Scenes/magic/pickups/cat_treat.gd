@@ -4,7 +4,8 @@ extends Area2D
 
 const FRAMES = 11
 
-@export var heal_amount := 15.0
+## In hearts.
+@export var heal_amount := 1.0
 @export var animation_fps := 8.0
 
 var _age := 0.0

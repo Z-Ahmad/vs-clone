@@ -14,7 +14,8 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var movement_speed := 38.0
 ## Raised over the night by the main scene.
 @export var speed_scale := 1.0
-@export var damage := 10.0
+## Hearts lost each time it touches Magic.
+@export var damage := 1.0
 ## Touching Magic hurts at once, then again this often while still touching.
 @export var damage_interval := 0.9
 ## Chance of dropping a cat treat when defeated, from 0 to 1.
