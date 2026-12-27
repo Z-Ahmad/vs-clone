@@ -14,7 +14,7 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var attack_reach := 20.0
 @export var attack_cooldown := 0.9
 ## Pause between reaching Magic and the first bite.
-@export var attack_windup := 0.5
+@export var attack_windup := 0.7
 @export var animation_fps := 6.0
 
 @onready var sprite: Sprite2D = $Sprite2D

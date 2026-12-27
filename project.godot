@@ -16,7 +16,7 @@ warnings/snap/snap_2d_vertices_to_pixel=false
 
 config/name="Magic Fights Night Terrors"
 run/main_scene="res://Scenes/magic/night.tscn"
-config/features=PackedStringArray("4.3", "Forward Plus")
+config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0.353, 0.322, 0.482, 1)
 boot_splash/show_image=false
 config/icon="res://Sprites/magic/app_icon.png"
