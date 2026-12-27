@@ -42,7 +42,8 @@ const FRONT_ANGLE = 25.0
 @onready var flash := HitFlash.new($AnimatedSprite2D, Color.WHITE)
 
 ## Upgrades taken so far and how many times, such as {"bigger": 2}.
-var levels := {}
+## She starts with Scratch, so its own upgrades can be offered.
+var levels := {"scratch": 1}
 var facing_left := false
 var is_dead := false
 var _invulnerable := 0.0
@@ -101,38 +102,40 @@ func _attack(id: String, direction: Vector2) -> void:
 			var count := 1 + level("more_hairballs")
 			for i in count:
 				var turn := deg_to_rad(hairball_spread) * (i - (count - 1) / 2.0)
-				var ball: Hairball = _spawn(attacks[id].scene, direction.rotated(turn))
+				var ball: Hairball = _spawn(id, direction.rotated(turn))
 				ball.position = global_position
 				ball.speed *= 1.0 + Upgrades.PROJECTILE_SPEED_STEP * level("projectile_speed")
 				ball.bounces = level("ricochet")
 				get_tree().current_scene.add_child(ball)
 		_:
-			add_child(_spawn(attacks[id].scene, direction)) # stays attached to Magic
+			add_child(_spawn(id, direction)) # stays attached to Magic
 
 
-## Her tail is behind her, so that side is hit first. Double Whip follows up
-## with a swing in front.
+## Her tail is behind her, so it first swings behind and low, with the
+## tail upside down. Double Whip follows up in front and high, right way up.
 func _swing_tail() -> void:
 	var behind := Vector2.RIGHT if facing_left else Vector2.LEFT
 	_whip(behind)
 	if level("both_sides") > 0:
 		await get_tree().create_timer(second_whip_delay, false).timeout
 		if not is_dead:
-			_whip(-behind)
+			_whip(-behind, true)
 
 
-func _whip(direction: Vector2) -> void:
-	var whip := _spawn(tail_whip_scene, direction)
+func _whip(direction: Vector2, in_front := false) -> void:
+	var whip := _spawn("tail_whip", direction)
+	if in_front:
+		whip.scale.y *= -1
 	if level("knockback") > 0:
 		whip.knockback = knockback_base + knockback_step * (level("knockback") - 1)
 	add_child(whip)
 
 
-func _spawn(scene: PackedScene, direction: Vector2) -> MagicAttack:
-	var attack: MagicAttack = scene.instantiate()
+func _spawn(id: String, direction: Vector2) -> MagicAttack:
+	var attack: MagicAttack = attacks[id].scene.instantiate()
 	attack.rotation = direction.angle()
 	attack.scale = Vector2.ONE * weapon_size()
-	attack.scale_damage(damage_multiplier)
+	attack.scale_damage(weapon_damage(id))
 	# Mirror instead of turning upside down when aiming left.
 	if direction.x < 0:
 		attack.scale.y *= -1
@@ -167,10 +170,20 @@ func cooldown_scale() -> float:
 ## One line for the pause menu, such as "20 damage every 0.5s".
 func describe_attack(id: String) -> String:
 	var attack: MagicAttack = attacks[id].scene.instantiate()
-	attack.scale_damage(damage_multiplier)
+	attack.scale_damage(weapon_damage(id))
 	var text := "%s damage every %ss" % [attack.damage_text(), MagicAttack.short_number(attacks[id].cooldown * cooldown_scale())]
 	attack.free()
 	return text
+
+
+## Damage of every weapon compared to normal.
+func overall_damage() -> float:
+	return damage_multiplier * (1.0 + Upgrades.MILK_STEP * level("milk"))
+
+
+## Damage of one weapon compared to normal, its own upgrades included.
+func weapon_damage(id: String) -> float:
+	return overall_damage() * (1.0 + Upgrades.WEAPON_DAMAGE_STEP * level(id + "_damage"))
 
 
 func weapon_size() -> float:

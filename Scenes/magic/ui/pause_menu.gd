@@ -42,7 +42,7 @@ func _show_stats(magic: Node2D) -> void:
 	_add_stat("Hearts", "%d / %d" % [magic.healthbar.current_health, magic.healthbar.max_health])
 	_add_stat("Move Speed", _percent(magic.move_scale()), magic.move_scale() != 1.0)
 	_add_stat("Cooldown", _percent(magic.cooldown_scale()), magic.cooldown_scale() != 1.0)
-	_add_stat("Damage", "x" + MagicAttack.short_number(magic.damage_multiplier), magic.damage_multiplier != 1.0)
+	_add_stat("Damage", "x" + MagicAttack.short_number(magic.overall_damage()), magic.overall_damage() != 1.0)
 	_add_stat("Weapon Size", _percent(magic.weapon_size()), magic.weapon_size() != 1.0)
 	_add_stat("Luck", str(magic.luck), magic.luck != 0)
 

@@ -7,10 +7,14 @@ const BIGGER_STEP = 0.2
 const MOVE_STEP = 0.1
 const PROJECTILE_SPEED_STEP = 0.25
 const ATTACK_SPEED_STEP = 0.15
+## Milk helps every weapon. The others only help their own, but by more.
+const MILK_STEP = 0.1
+const WEAPON_DAMAGE_STEP = 0.25
 
 const SCRATCH = preload("res://Sprites/magic/scratch.png")
 const TAIL = preload("res://Sprites/magic/tail_whip.png")
 const HAIRBALL = preload("res://Sprites/magic/hairball.png")
+const MILK = preload("res://Sprites/magic/milk.png")
 
 const WEAPONS = {
 	"scratch": {"name": "Scratch", "icon": SCRATCH},
@@ -21,6 +25,10 @@ const WEAPONS = {
 const ALL = {
 	"tail_whip": {"name": "Tail Whip", "text": "Swings behind Magic and hits everything it touches", "icon": TAIL, "needs": "", "max": 1, "weapon": true},
 	"hairball": {"name": "Hairball", "text": "Long range shot that hurts more up close", "icon": HAIRBALL, "needs": "", "max": 1, "weapon": true},
+	"milk": {"name": "Milk", "text": "All weapons do 10% more damage", "icon": MILK, "needs": "", "max": 5},
+	"scratch_damage": {"name": "Sharp Claws", "text": "Scratch does 25% more damage", "icon": SCRATCH, "needs": "scratch", "max": 4},
+	"tail_whip_damage": {"name": "Strong Tail", "text": "Tail Whip does 25% more damage", "icon": TAIL, "needs": "tail_whip", "max": 4},
+	"hairball_damage": {"name": "Dense Hairballs", "text": "Hairballs do 25% more damage", "icon": HAIRBALL, "needs": "hairball", "max": 4},
 	"more_hairballs": {"name": "Extra Hairball", "text": "+1 hairball per shot", "icon": HAIRBALL, "needs": "hairball", "max": 3},
 	"ricochet": {"name": "Ricochet", "text": "Hairballs bounce to 1 more enemy", "icon": HAIRBALL, "needs": "hairball", "max": 3},
 	"projectile_speed": {"name": "Fast Hairballs", "text": "Hairballs fly 25% faster and farther", "icon": HAIRBALL, "needs": "hairball", "max": 3},

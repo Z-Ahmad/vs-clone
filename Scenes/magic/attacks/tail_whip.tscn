@@ -14,11 +14,13 @@ script = ExtResource("1")
 damage = 12.0
 
 [node name="Pivot" type="Node2D" parent="."]
+position = Vector2(0, 10)
 
 [node name="Sprite2D" type="Sprite2D" parent="Pivot"]
-position = Vector2(13, 4)
+position = Vector2(13, -4)
 texture = ExtResource("2")
+flip_v = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(32, 0)
+position = Vector2(32, 10)
 shape = SubResource("shape")
