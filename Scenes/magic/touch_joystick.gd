@@ -6,6 +6,9 @@ const RADIUS = 34.0
 const DEAD_ZONE = 6.0
 const ACTIONS = ["ui_left", "ui_right", "ui_up", "ui_down"]
 
+## Touches on this control press it instead of steering.
+@export var pause_button: Control
+
 var _finger := -1
 var _origin := Vector2.ZERO
 var _offset := Vector2.ZERO
@@ -13,14 +16,19 @@ var _offset := Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and _finger == -1:
+		if event.pressed and _finger == -1 and not pause_button.get_global_rect().has_point(event.position):
 			_finger = event.index
 			_origin = event.position
 			_move_stick(Vector2.ZERO)
 		elif not event.pressed and event.index == _finger:
 			release()
-	elif event is InputEventScreenDrag and event.index == _finger:
-		_move_stick(event.position - _origin)
+	elif event is InputEventScreenDrag:
+		# A finger still held down after a menu closes starts steering again.
+		if _finger == -1:
+			_finger = event.index
+			_origin = event.position
+		if event.index == _finger:
+			_move_stick(event.position - _origin)
 
 
 func _notification(what: int) -> void:

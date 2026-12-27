@@ -1,0 +1,59 @@
+class_name Upgrades
+## Everything a level-up can offer. "needs" is the weapon that must be owned
+## first and "max" is how many times it can be taken. What each one does is in
+## magic.gd, using the amounts below.
+
+const BIGGER_STEP = 0.2
+const MOVE_STEP = 0.1
+const PROJECTILE_SPEED_STEP = 0.25
+const ATTACK_SPEED_STEP = 0.15
+
+const SCRATCH = preload("res://Sprites/magic/scratch.png")
+const TAIL = preload("res://Sprites/magic/tail_whip.png")
+const HAIRBALL = preload("res://Sprites/magic/hairball.png")
+
+const WEAPONS = {
+	"scratch": {"name": "Scratch", "icon": SCRATCH},
+	"tail_whip": {"name": "Tail Whip", "icon": TAIL},
+	"hairball": {"name": "Hairball", "icon": HAIRBALL},
+}
+
+const ALL = {
+	"tail_whip": {"name": "Tail Whip", "text": "Swings behind Magic and hits everything it touches", "icon": TAIL, "needs": "", "max": 1, "weapon": true},
+	"hairball": {"name": "Hairball", "text": "Long range shot that hurts more up close", "icon": HAIRBALL, "needs": "", "max": 1, "weapon": true},
+	"more_hairballs": {"name": "Extra Hairball", "text": "+1 hairball per shot", "icon": HAIRBALL, "needs": "hairball", "max": 3},
+	"ricochet": {"name": "Ricochet", "text": "Hairballs bounce to 1 more enemy", "icon": HAIRBALL, "needs": "hairball", "max": 3},
+	"projectile_speed": {"name": "Fast Hairballs", "text": "Hairballs fly 25% faster and farther", "icon": HAIRBALL, "needs": "hairball", "max": 3},
+	"both_sides": {"name": "Double Whip", "text": "Tail Whip swings again in front", "icon": TAIL, "needs": "tail_whip", "max": 1},
+	"knockback": {"name": "Heavy Tail", "text": "Tail Whip knocks enemies back", "icon": TAIL, "needs": "tail_whip", "max": 3},
+	"bigger": {"name": "Bigger Weapons", "text": "All weapons are 20% bigger", "icon": SCRATCH, "needs": "", "max": 4},
+	"attack_speed": {"name": "Quick Claws", "text": "All weapons attack 15% faster", "icon": SCRATCH, "needs": "", "max": 5},
+	"move_speed": {"name": "Zoomies", "text": "Magic moves 10% faster", "icon": null, "needs": "", "max": 4},
+}
+
+
+## Picks up to "count" different upgrades. One is always a new weapon while
+## there are any left to find.
+static func pick(levels: Dictionary, count: int) -> Array[String]:
+	var weapons: Array[String] = []
+	var others: Array[String] = []
+	for id: String in ALL:
+		var upgrade: Dictionary = ALL[id]
+		if levels.get(id, 0) >= upgrade.max:
+			continue
+		if upgrade.needs != "" and levels.get(upgrade.needs, 0) == 0:
+			continue
+		if upgrade.has("weapon"):
+			weapons.append(id)
+		else:
+			others.append(id)
+	weapons.shuffle()
+	var picked: Array[String] = []
+	if not weapons.is_empty():
+		picked.append(weapons.pop_back())
+	others.append_array(weapons)
+	others.shuffle()
+	while picked.size() < count and not others.is_empty():
+		picked.append(others.pop_back())
+	picked.shuffle()
+	return picked

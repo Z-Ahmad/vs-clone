@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scenes/magic/enemies/night_terror.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Sprites/magic/grim_reaper_right.png" id="2"]
-[ext_resource type="Texture2D" path="res://Sprites/magic/grim_reaper_left.png" id="6"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/grim_reaper.png" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/movement/movement.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/healthbar/healthbar.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/enemies/scythe.tscn" id="5"]
@@ -16,9 +15,11 @@ collision_mask = 4
 motion_mode = 1
 script = ExtResource("1")
 movement_speed = 32.0
-texture_left = ExtResource("6")
-texture_right = ExtResource("2")
+turns = true
 treat_chance = 0.2
+gem_chance = 0.85
+gem_value = 3
+knockback_taken = 0.7
 throw_range = 85.0
 throw_interval = 2.2
 projectile_scene = ExtResource("5")

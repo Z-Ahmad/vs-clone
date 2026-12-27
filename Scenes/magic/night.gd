@@ -1,7 +1,9 @@
 extends Node2D
-## Main scene: spawns night terrors around Magic, tracks kills and unlocks attacks.
+## Main scene: spawns night terrors around Magic, tracks kills and
+## XP, and runs the level-up and pause menus.
 
 const CAT_TREAT = preload("res://Scenes/magic/pickups/cat_treat.tscn")
+const CATS_EYE = preload("res://Scenes/magic/pickups/cats_eye.tscn")
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
 ## is how often a spawn is this enemy, and "limit" is how many can be alive.
@@ -11,11 +13,10 @@ const SPECIALS = [
 ]
 const FLOOR_TILE = 64.0
 
-## Kills needed for each extra attack. Scratch is available from the start.
-const UNLOCKS = {5: "tail_whip", 15: "hairball"}
+const CHOICES = 3
+const NAP_HEAL = 30.0
 ## Stops a finger that was steering from restarting the game by accident.
 const RESTART_DELAY = 0.6
-const ATTACK_NAMES = {"tail_whip": "Tail Whip", "hairball": "Hairball"}
 
 ## Enemies appear at least this far away, and always just off screen.
 @export var spawn_radius := 200.0
@@ -23,13 +24,24 @@ const ATTACK_NAMES = {"tail_whip": "Tail Whip", "hairball": "Hairball"}
 @export var fastest_spawn := 0.45
 ## Seconds until spawning reaches its fastest rate.
 @export var ramp_time := 150.0
-@export var max_enemies := 60
+@export var max_enemies := 150
+## After that, spawning keeps speeding up by this much every minute.
+@export var spawn_growth := 0.2
+## New enemies also get this much more health every minute, on top of the last
+## minute's, once the first health_growth_from seconds are over.
+@export var health_growth := 0.12
+@export var health_growth_from := 60.0
+## XP needed for the first level-up, and how much more each one after needs.
+@export var first_level_xp := 3
+@export var xp_growth := 2
 
 @onready var magic = $Entities/Magic
 @onready var camera: Camera2D = $Camera2D
 @onready var icons := {"tail_whip": $HUD/Safe/Attacks/TailWhip, "hairball": $HUD/Safe/Attacks/Hairball}
 
 var kills := 0
+var level := 1
+var xp := 0
 var elapsed := 0.0
 var _spawn_timer := 0.5
 var _can_restart := false
@@ -41,6 +53,11 @@ func _ready() -> void:
 	for icon in icons.values():
 		icon.modulate.a = 0.2
 	_update_kills()
+	_update_xp()
+	$HUD/LevelUp.chosen.connect(_on_upgrade_chosen)
+	$HUD/PauseMenu.resumed.connect(_resume)
+	$HUD/PauseMenu.restarted.connect(_restart)
+	$HUD/Safe/Pause.pressed.connect(_open_pause_menu)
 	get_viewport().size_changed.connect(_fit_safe_area)
 	_fit_safe_area()
 
@@ -66,20 +83,41 @@ func _process(delta: float) -> void:
 	$HUD/Safe/Time.text = "%d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	_spawn_timer -= delta
 	if _spawn_timer <= 0:
-		_spawn_timer = lerpf(slowest_spawn, fastest_spawn, minf(elapsed / ramp_time, 1.0))
+		_spawn_timer = spawn_interval()
 		_spawn_enemy()
 
 
+func _notification(what: int) -> void:
+	# Leaving the app mid-game shouldn't cost a life.
+	if what == NOTIFICATION_APPLICATION_PAUSED and is_node_ready():
+		_open_pause_menu()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_open_pause_menu()
+		return
 	var tapped: bool = event is InputEventScreenTouch and event.pressed
 	if _can_restart and (tapped or event.is_action_pressed("ui_accept")):
-		get_tree().reload_current_scene()
+		_restart()
+
+
+## Seconds between spawns at this point in the night.
+func spawn_interval() -> float:
+	var interval := lerpf(slowest_spawn, fastest_spawn, minf(elapsed / ramp_time, 1.0))
+	return interval / (1.0 + spawn_growth * maxf(elapsed - ramp_time, 0.0) / 60.0)
+
+
+## How much tougher new enemies are than their normal health.
+func enemy_health_scale() -> float:
+	return pow(1.0 + health_growth, maxf(elapsed - health_growth_from, 0.0) / 60.0)
 
 
 func _spawn_enemy() -> void:
 	if get_tree().get_nodes_in_group("enemy").size() >= max_enemies:
 		return
 	var enemy := _pick_enemy().instantiate()
+	enemy.get_node("healthbar").max_health *= enemy_health_scale()
 	var half_screen := get_viewport_rect().size / camera.zoom / 2.0
 	var distance := maxf(spawn_radius, half_screen.length() + 20.0)
 	enemy.position = magic.position + Vector2.from_angle(randf() * TAU) * distance
@@ -98,6 +136,28 @@ func _pick_enemy() -> PackedScene:
 	return TOOTH
 
 
+func _pause() -> void:
+	$HUD/Joystick.release()
+	get_tree().paused = true
+
+
+func _resume() -> void:
+	$HUD/PauseMenu.hide()
+	get_tree().paused = false
+
+
+func _restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _open_pause_menu() -> void:
+	if magic.is_dead or get_tree().paused:
+		return
+	_pause()
+	$HUD/PauseMenu.open(magic)
+
+
 func _drop_treat(at: Vector2) -> void:
 	var treat := CAT_TREAT.instantiate()
 	treat.position = at
@@ -105,33 +165,63 @@ func _drop_treat(at: Vector2) -> void:
 	$Pickups.add_child.call_deferred(treat)
 
 
+func _drop_gem(at: Vector2, value: int) -> void:
+	var gem := CATS_EYE.instantiate()
+	gem.position = at
+	gem.value = value
+	gem.collected.connect(_on_gem_collected)
+	$Pickups.add_child.call_deferred(gem)
+
+
 func _on_enemy_defeated(enemy: Node2D) -> void:
+	var at := enemy.global_position
+	if randf() < enemy.gem_chance:
+		_drop_gem(at, enemy.gem_value)
 	if randf() < enemy.treat_chance:
-		_drop_treat(enemy.global_position)
+		_drop_treat(at + Vector2(14, 0)) # beside the gem, if there is one
 	kills += 1
-	if UNLOCKS.has(kills):
-		var attack: String = UNLOCKS[kills]
-		magic.unlock(attack)
-		icons[attack].modulate.a = 1.0
-		_announce("%s unlocked!" % ATTACK_NAMES[attack])
 	_update_kills()
 
 
 func _update_kills() -> void:
 	$HUD/Safe/Kills.text = "Terrors: %d" % kills
-	$HUD/Safe/Next.text = ""
-	for needed in UNLOCKS:
-		if kills < needed:
-			$HUD/Safe/Next.text = "%s at %d" % [ATTACK_NAMES[UNLOCKS[needed]], needed]
-			break
 
 
-func _announce(text: String) -> void:
-	$HUD/Safe/Message.text = text
-	$HUD/Safe/Message.modulate.a = 1.0
-	var tween := create_tween()
-	tween.tween_interval(1.5)
-	tween.tween_property($HUD/Safe/Message, "modulate:a", 0.0, 0.5)
+func xp_needed() -> int:
+	return first_level_xp + xp_growth * (level - 1)
+
+
+func _on_gem_collected(value: int) -> void:
+	xp += value
+	_try_level_up()
+
+
+func _try_level_up() -> void:
+	_update_xp()
+	if xp < xp_needed() or magic.is_dead or get_tree().paused:
+		return
+	xp -= xp_needed()
+	level += 1
+	_update_xp()
+	_pause()
+	$HUD/LevelUp.offer(level, Upgrades.pick(magic.levels, CHOICES), magic.levels)
+
+
+func _on_upgrade_chosen(id: String) -> void:
+	if Upgrades.ALL.has(id):
+		magic.take_upgrade(id)
+		if icons.has(id):
+			icons[id].modulate.a = 1.0
+	else:
+		magic.heal(NAP_HEAL)
+	get_tree().paused = false
+	_try_level_up() # a big gem can be worth more than one level
+
+
+func _update_xp() -> void:
+	$HUD/Safe/XP.max_value = xp_needed()
+	$HUD/Safe/XP.value = xp
+	$HUD/Safe/Level.text = "Level %d" % level
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

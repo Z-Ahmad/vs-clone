@@ -2,7 +2,7 @@ extends Area2D
 ## A cat treat dropped by a defeated enemy. Heals Magic when she touches it.
 ## Stays put while she is at full health, so it is never wasted.
 
-const FRAMES = 9
+const FRAMES = 11
 const BLINK_TIME = 3.0
 
 @export var heal_amount := 15.0

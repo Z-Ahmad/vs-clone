@@ -6,6 +6,9 @@ extends CharacterBody2D
 
 signal defeated
 
+## How quickly knockback wears off.
+const KNOCKBACK_FADE = 8.0
+
 const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 
 @export var movement_speed := 38.0
@@ -14,12 +17,16 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var damage_interval := 0.9
 ## Chance of dropping a cat treat when defeated, from 0 to 1.
 @export var treat_chance := 0.08
+## Chance of dropping a cat's eye gem, and how much XP it is worth.
+@export var gem_chance := 0.6
+@export var gem_value := 1
+## 1 takes full knockback, 0 can't be moved.
+@export var knockback_taken := 1.0
 @export var animation_fps := 6.0
 ## Only needed when the sheet has several rows. 0 works it out from the sheet.
 @export var frame_count := 0
-## Optional sheets for enemies drawn facing each way.
-@export var texture_left: Texture2D
-@export var texture_right: Texture2D
+## Mirrors the sprite to face Magic. The sheet must be drawn facing right.
+@export var turns := false
 
 @export_group("Ranged attack")
 ## Leave empty for enemies that only hurt by touching.
@@ -36,6 +43,7 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 var is_dead := false
 var _cooldown := 0.0
 var _throw_timer := 0.6
+var _knockback := Vector2.ZERO
 var _animation_time := randf()
 
 
@@ -54,9 +62,13 @@ func _physics_process(delta: float) -> void:
 	if magic == null or magic.is_dead:
 		$Movement.movement_speed = 0.0
 		return
-	if texture_left and texture_right:
-		var facing_left := magic.global_position.x < global_position.x
-		sprite.texture = texture_left if facing_left else texture_right
+	if turns:
+		sprite.flip_h = magic.global_position.x < global_position.x
+	if _knockback.length() > 10.0:
+		global_position += _knockback * delta
+		_knockback *= exp(-KNOCKBACK_FADE * delta)
+		$Movement.movement_speed = 0.0
+		return
 	var touching := hurtbox.overlaps_body(magic)
 	var throwing := _can_throw()
 	# Stop on contact so enemies crowd around Magic instead of covering her.
@@ -85,6 +97,10 @@ func _throw() -> void:
 	projectile.position = global_position
 	projectile.rotation = global_position.direction_to(magic.global_position).angle()
 	get_tree().current_scene.add_child(projectile)
+
+
+func knock_back(push: Vector2) -> void:
+	_knockback = push * knockback_taken
 
 
 func take_damage(amount: float) -> void:

@@ -7,17 +7,29 @@ signal died
 @export var movement_speed := 85.0
 ## Short grace period after a hit so a crowd can't delete her instantly.
 @export var invulnerable_time := 0.4
+## All weapon damage is multiplied by this.
+@export var damage_multiplier := 1.0
+## Shown in the pause menu, but nothing uses it yet.
+@export var luck := 0
 
 @export_group("Attacks")
+## Degrees between hairballs when several are fired at once.
+@export var hairball_spread := 14.0
+## Seconds between the two swings of Double Whip.
+@export var second_whip_delay := 0.12
+## Push from the first Heavy Tail, and how much each further one adds.
+@export var knockback_base := 200.0
+@export var knockback_step := 70.0
 @export var scratch_scene: PackedScene
 @export var tail_whip_scene: PackedScene
 @export var hairball_scene: PackedScene
 
-# "range" is how close a target must be before the attack fires.
+# "range" is how close a target must be before the attack fires. The tail whip
+# has none: it never aims, and swings whenever it is ready.
 # "timer" counts down the seconds until it can fire again.
 @onready var attacks := {
 	"scratch": {"scene": scratch_scene, "range": 40.0, "cooldown": 0.5, "timer": 0.0, "unlocked": true},
-	"tail_whip": {"scene": tail_whip_scene, "range": 62.0, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
+	"tail_whip": {"scene": tail_whip_scene, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
 	"hairball": {"scene": hairball_scene, "range": 170.0, "cooldown": 0.8, "timer": 0.0, "unlocked": false},
 }
 
@@ -25,6 +37,8 @@ signal died
 @onready var healthbar = $healthbar
 @onready var flash := HitFlash.new($AnimatedSprite2D, Color.WHITE)
 
+## Upgrades taken so far and how many times, such as {"bigger": 2}.
+var levels := {}
 var facing_left := false
 var is_dead := false
 var _invulnerable := 0.0
@@ -40,7 +54,7 @@ func _physics_process(delta: float) -> void:
 
 func _move() -> void:
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	velocity = direction * movement_speed
+	velocity = direction * movement_speed * move_scale()
 	if direction.x != 0:
 		facing_left = direction.x < 0
 	if direction == Vector2.ZERO:
@@ -52,26 +66,70 @@ func _move() -> void:
 
 func _update_attacks(delta: float) -> void:
 	var target := _nearest_enemy()
-	for attack in attacks.values():
+	for id: String in attacks:
+		var attack: Dictionary = attacks[id]
 		attack.timer -= delta
-		if not attack.unlocked or attack.timer > 0 or target == null:
+		if not attack.unlocked or attack.timer > 0:
 			continue
-		if global_position.distance_to(target.global_position) <= attack.range:
-			attack.timer = attack.cooldown
-			_fire(attack.scene, global_position.direction_to(target.global_position))
+		var direction := Vector2.ZERO
+		if attack.has("range"):
+			if target == null or not _in_range(id, target):
+				continue
+			direction = global_position.direction_to(target.global_position)
+		attack.timer = attack.cooldown * cooldown_scale()
+		_attack(id, direction)
 
 
-func _fire(scene: PackedScene, direction: Vector2) -> void:
-	var attack := scene.instantiate() as Node2D
+func _in_range(id: String, target: Node2D) -> bool:
+	# Scratch reaches farther as it grows. Hairballs just get fatter.
+	var reach: float = attacks[id].range * (1.0 if id == "hairball" else weapon_size())
+	return global_position.distance_to(target.global_position) <= reach
+
+
+func _attack(id: String, direction: Vector2) -> void:
+	match id:
+		"tail_whip":
+			_swing_tail()
+		"hairball":
+			var count := 1 + level("more_hairballs")
+			for i in count:
+				var turn := deg_to_rad(hairball_spread) * (i - (count - 1) / 2.0)
+				var ball: Hairball = _spawn(attacks[id].scene, direction.rotated(turn))
+				ball.position = global_position
+				ball.speed *= 1.0 + Upgrades.PROJECTILE_SPEED_STEP * level("projectile_speed")
+				ball.bounces = level("ricochet")
+				get_tree().current_scene.add_child(ball)
+		_:
+			add_child(_spawn(attacks[id].scene, direction)) # stays attached to Magic
+
+
+## Her tail is behind her, so that side is hit first. Double Whip follows up
+## with a swing in front.
+func _swing_tail() -> void:
+	var behind := Vector2.RIGHT if facing_left else Vector2.LEFT
+	_whip(behind)
+	if level("both_sides") > 0:
+		await get_tree().create_timer(second_whip_delay, false).timeout
+		if not is_dead:
+			_whip(-behind)
+
+
+func _whip(direction: Vector2) -> void:
+	var whip := _spawn(tail_whip_scene, direction)
+	if level("knockback") > 0:
+		whip.knockback = knockback_base + knockback_step * (level("knockback") - 1)
+	add_child(whip)
+
+
+func _spawn(scene: PackedScene, direction: Vector2) -> MagicAttack:
+	var attack: MagicAttack = scene.instantiate()
 	attack.rotation = direction.angle()
+	attack.scale = Vector2.ONE * weapon_size()
+	attack.scale_damage(damage_multiplier)
 	# Mirror instead of turning upside down when aiming left.
 	if direction.x < 0:
-		attack.scale.y = -1
-	if attack is Hairball:
-		attack.position = global_position
-		get_tree().current_scene.add_child(attack)
-	else:
-		add_child(attack) # melee attacks stay attached to Magic
+		attack.scale.y *= -1
+	return attack
 
 
 func _nearest_enemy() -> Node2D:
@@ -87,8 +145,35 @@ func _nearest_enemy() -> Node2D:
 	return nearest
 
 
-func unlock(attack_name: String) -> void:
-	attacks[attack_name].unlocked = true
+func level(id: String) -> int:
+	return levels.get(id, 0)
+
+
+func move_scale() -> float:
+	return 1.0 + Upgrades.MOVE_STEP * level("move_speed")
+
+
+func cooldown_scale() -> float:
+	return 1.0 / (1.0 + Upgrades.ATTACK_SPEED_STEP * level("attack_speed"))
+
+
+## One line for the pause menu, such as "20 damage every 0.5s".
+func describe_attack(id: String) -> String:
+	var attack: MagicAttack = attacks[id].scene.instantiate()
+	attack.scale_damage(damage_multiplier)
+	var text := "%s damage every %ss" % [attack.damage_text(), MagicAttack.short_number(attacks[id].cooldown * cooldown_scale())]
+	attack.free()
+	return text
+
+
+func weapon_size() -> float:
+	return 1.0 + Upgrades.BIGGER_STEP * level("bigger")
+
+
+func take_upgrade(id: String) -> void:
+	levels[id] = level(id) + 1
+	if attacks.has(id):
+		attacks[id].unlocked = true
 
 
 func take_damage(amount: float) -> void:

@@ -9,12 +9,68 @@
 [ext_resource type="Texture2D" path="res://Sprites/magic/tail_whip.png" id="6"]
 [ext_resource type="Texture2D" path="res://Sprites/magic/hairball.png" id="7"]
 [ext_resource type="Script" path="res://Scenes/magic/touch_joystick.gd" id="8"]
+[ext_resource type="Script" path="res://Scenes/magic/ui/level_up.gd" id="9"]
+[ext_resource type="Script" path="res://Scenes/magic/ui/pause_menu.gd" id="10"]
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 bg_color = Color(0.1, 0.08, 0.16, 1)
 
 [sub_resource type="StyleBoxFlat" id="bar_fill"]
 bg_color = Color(0.8, 0.25, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="xp_fill"]
+bg_color = Color(0.3, 0.75, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.2, 0.17, 0.31, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.37, 0.58, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_on"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.29, 0.25, 0.43, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.95, 0.72, 1)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.11, 0.21, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.37, 0.58, 1)
+
+[sub_resource type="Theme" id="menu"]
+Button/styles/normal = SubResource("btn")
+Button/styles/disabled = SubResource("btn")
+Button/styles/hover = SubResource("btn_on")
+Button/styles/pressed = SubResource("btn_on")
+Button/styles/focus = SubResource("btn_on")
 
 [node name="Night" type="Node2D"]
 script = ExtResource("1")
@@ -38,13 +94,14 @@ y_sort_enabled = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="Joystick" type="Control" parent="HUD"]
+[node name="Joystick" type="Control" parent="HUD" node_paths=PackedStringArray("pause_button")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("8")
+pause_button = NodePath("../Safe/Pause")
 
 [node name="Safe" type="Control" parent="HUD"]
 layout_mode = 3
@@ -73,11 +130,28 @@ text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="XP" type="ProgressBar" parent="HUD/Safe"]
+offset_left = 8.0
+offset_top = 29.0
+offset_right = 168.0
+offset_bottom = 36.0
+theme_override_styles/background = SubResource("bar_bg")
+theme_override_styles/fill = SubResource("xp_fill")
+theme_override_font_sizes/font_size = 1
+show_percentage = false
+
+[node name="Level" type="Label" parent="HUD/Safe"]
+offset_left = 174.0
+offset_top = 22.0
+offset_right = 254.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 11
+
 [node name="Attacks" type="HBoxContainer" parent="HUD/Safe"]
 offset_left = 8.0
-offset_top = 30.0
+offset_top = 40.0
 offset_right = 112.0
-offset_bottom = 62.0
+offset_bottom = 72.0
 
 [node name="Scratch" type="TextureRect" parent="HUD/Safe/Attacks"]
 layout_mode = 2
@@ -110,25 +184,16 @@ offset_right = -8.0
 offset_bottom = 28.0
 horizontal_alignment = 2
 
-[node name="Next" type="Label" parent="HUD/Safe"]
+[node name="Pause" type="Button" parent="HUD/Safe"]
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -208.0
-offset_top = 24.0
+offset_left = -48.0
+offset_top = 32.0
 offset_right = -8.0
-offset_bottom = 44.0
-theme_override_font_sizes/font_size = 11
-horizontal_alignment = 2
-
-[node name="Message" type="Label" parent="HUD/Safe"]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -200.0
-offset_top = 80.0
-offset_right = 200.0
-offset_bottom = 110.0
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
+offset_bottom = 72.0
+focus_mode = 0
+theme = SubResource("menu")
+text = "II"
 
 [node name="GameOver" type="ColorRect" parent="HUD"]
 visible = false
@@ -146,7 +211,109 @@ anchor_bottom = 1.0
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="LevelUp" type="ColorRect" parent="HUD"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("menu")
+color = Color(0.05, 0.03, 0.1, 0.7)
+script = ExtResource("9")
+
+[node name="Title" type="Label" parent="HUD/LevelUp"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -130.0
+offset_right = 200.0
+offset_bottom = -98.0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="HUD/LevelUp"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -85.0
+offset_right = 260.0
+offset_bottom = 85.0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PauseMenu" type="ColorRect" parent="HUD"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("menu")
+color = Color(0.05, 0.03, 0.1, 0.8)
+script = ExtResource("10")
+
+[node name="Columns" type="HBoxContainer" parent="HUD/PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Stats" type="PanelContainer" parent="HUD/PauseMenu/Columns"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="GridContainer" parent="HUD/PauseMenu/Columns/Stats"]
+layout_mode = 2
+theme_override_constants/v_separation = 3
+columns = 2
+
+[node name="Buttons" type="VBoxContainer" parent="HUD/PauseMenu/Columns"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/PauseMenu/Columns/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+text = "Resume"
+
+[node name="Sound" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+text = "Sound: on"
+
+[node name="Restart" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+text = "Restart"
+
+[node name="Weapons" type="PanelContainer" parent="HUD/PauseMenu/Columns"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("panel")
+
+[node name="List" type="VBoxContainer" parent="HUD/PauseMenu/Columns/Weapons"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
 [node name="Music" type="AudioStreamPlayer" parent="."]
+process_mode = 3
 stream = ExtResource("music")
 volume_db = -8.0
 autoplay = true

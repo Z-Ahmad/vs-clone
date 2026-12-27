@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5yndobrgymno"
-path="res://.godot/imported/grim_reaper_left.png-6afceab3135dbdcd442da70dd4f36225.ctex"
+uid="uid://co02fq75cegs"
+path="res://.godot/imported/grim_reaper.png-f05914599e6701caf4d3b069dadf4f05.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/magic/grim_reaper_left.png"
-dest_files=["res://.godot/imported/grim_reaper_left.png-6afceab3135dbdcd442da70dd4f36225.ctex"]
+source_file="res://Sprites/magic/grim_reaper.png"
+dest_files=["res://.godot/imported/grim_reaper.png-f05914599e6701caf4d3b069dadf4f05.ctex"]
 
 [params]
 
