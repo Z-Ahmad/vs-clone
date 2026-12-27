@@ -121,7 +121,8 @@ func take_damage(amount: float) -> void:
 func _die() -> void:
 	remove_from_group("enemy")
 	defeated.emit()
-	$Movement.set_physics_process(false)
+	if has_node("Movement"): # cars drive themselves
+		$Movement.set_physics_process(false)
 	set_physics_process(false)
 	$CollisionShape2D.set_deferred("disabled", true)
 	# Let the red flash of the killing blow show before the poof.

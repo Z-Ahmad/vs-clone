@@ -39,7 +39,7 @@ func _ready() -> void:
 	if _areas.is_empty():
 		for digit in DIGITS:
 			_areas.append(Rect2(digit.get_image().get_used_rect()))
-	var tween := create_tween().set_parallel()
+	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "position:y", position.y - RISE, DURATION).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(self, "modulate:a", 0.0, DURATION / 2.0).set_delay(DURATION / 2.0)
 	tween.chain().tween_callback(queue_free)

@@ -11,8 +11,9 @@ func _ready():
 		last_known_position = target
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta):
+# Moves in step with the player, who also moves in physics frames. Otherwise the
+# player shakes on screens faster than 60 Hz.
+func _physics_process(delta):
 	var target_position = acquire_target()
 	if target_position:
 		last_known_position = target_position

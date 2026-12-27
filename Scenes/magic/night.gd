@@ -11,7 +11,12 @@ const SPECIALS = [
 	{"scene": preload("res://Scenes/magic/enemies/data_center.tscn"), "from": 90.0, "chance": 0.08, "limit": 2},
 	{"scene": preload("res://Scenes/magic/enemies/grim_reaper.tscn"), "from": 40.0, "chance": 0.15, "limit": 4},
 ]
-const FLOOR_TILE = 64.0
+const CAR = preload("res://Scenes/magic/enemies/car.tscn")
+## How far above and below Magic a swarm of cars spreads, how far apart the
+## cars follow each other, and the room each one needs.
+const SWARM_SPREAD = 60.0
+const SWARM_GAP = 26.0
+const CAR_ROOM = Vector2(52, 26)
 
 const CHOICES = 3
 const NAP_HEAL = 3.0
@@ -38,6 +43,14 @@ const RESTART_DELAY = 0.6
 ## Enemies left this far beyond where new ones appear are moved to the other
 ## side of the screen, so they can't be outrun for good.
 @export var straggler_margin := 40.0
+## Swarms of cars speed across the screen from one side, starting this many
+## seconds into the night and then this often.
+@export var swarm_from := 60.0
+@export var swarm_interval := 35.0
+## Cars in the first swarm, how many more each minute adds, and the most.
+@export var swarm_size := 8
+@export var swarm_growth := 1.0
+@export var max_swarm_size := 18
 ## XP needed for the first level-up, and how much more each one after needs.
 @export var first_level_xp := 3
 @export var xp_growth := 2
@@ -51,10 +64,12 @@ var level := 1
 var xp := 0
 var elapsed := 0.0
 var _spawn_timer := 0.5
+var _swarm_timer := 0.0
 var _can_restart := false
 
 
 func _ready() -> void:
+	_swarm_timer = swarm_from
 	$HUD/Safe/Hearts.setup(magic.healthbar.current_health, magic.healthbar.max_health)
 	magic.health_changed.connect(_on_health_changed)
 	magic.died.connect(_on_magic_died)
@@ -83,8 +98,6 @@ func _fit_safe_area() -> void:
 
 
 func _process(delta: float) -> void:
-	# The floor follows the camera in whole tiles, so it looks endless.
-	$Floor.position = (camera.global_position / FLOOR_TILE).floor() * FLOOR_TILE
 	if magic.is_dead:
 		return
 	elapsed += delta
@@ -94,6 +107,10 @@ func _process(delta: float) -> void:
 	if _spawn_timer <= 0:
 		_spawn_timer = spawn_interval()
 		_spawn_enemy()
+	_swarm_timer -= delta
+	if _swarm_timer <= 0:
+		_swarm_timer = swarm_interval
+		_spawn_swarm()
 
 
 func _notification(what: int) -> void:
@@ -139,24 +156,51 @@ func _spawn_distance() -> float:
 func _move_stragglers() -> void:
 	var edge := _half_screen() + Vector2(24, 24)
 	for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
+		if enemy is Car:
+			continue
 		var to_magic: Vector2 = magic.global_position - enemy.global_position
 		if to_magic.length() < _spawn_distance() + straggler_margin:
 			continue
 		var direction := to_magic.normalized().rotated(randf_range(-0.6, 0.6))
 		var reach := minf(edge.x / maxf(absf(direction.x), 0.001), edge.y / maxf(absf(direction.y), 0.001))
 		enemy.global_position = magic.global_position + direction * reach
+		enemy.reset_physics_interpolation() # jump there instead of sliding across
 		enemy.speed_scale = enemy_speed_scale()
 
 
 func _spawn_enemy() -> void:
 	if get_tree().get_nodes_in_group("enemy").size() >= max_enemies:
 		return
-	var enemy := _pick_enemy().instantiate()
-	enemy.get_node("healthbar").max_health *= enemy_health_scale()
+	var enemy: NightTerror = _pick_enemy().instantiate()
 	enemy.speed_scale = enemy_speed_scale()
-	enemy.position = magic.position + Vector2.from_angle(randf() * TAU) * _spawn_distance()
+	_add_enemy(enemy, magic.position + Vector2.from_angle(randf() * TAU) * _spawn_distance())
+
+
+func _add_enemy(enemy: NightTerror, at: Vector2) -> void:
+	enemy.position = at
+	enemy.get_node("healthbar").max_health *= enemy_health_scale()
 	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
 	$Entities.add_child(enemy)
+
+
+## Cars that start just off one side and drive straight to the other, through
+## where Magic is now.
+func _spawn_swarm() -> void:
+	var direction: float = [-1.0, 1.0].pick_random()
+	var start := _half_screen().x + CAR_ROOM.x
+	var count := mini(swarm_size + int(swarm_growth * (elapsed - swarm_from) / 60.0), max_swarm_size)
+	var spots: Array[Vector2] = []
+	for i in count:
+		var spot := Vector2(-direction * (start + i * SWARM_GAP), 0)
+		for attempt in 20: # look for a height that doesn't overlap another car
+			spot.y = randf_range(-SWARM_SPREAD, SWARM_SPREAD)
+			if not spots.any(func(other): return absf(other.x - spot.x) < CAR_ROOM.x and absf(other.y - spot.y) < CAR_ROOM.y):
+				break
+		spots.append(spot)
+		var car: Car = CAR.instantiate()
+		car.direction = direction
+		car.leave_distance = start
+		_add_enemy(car, magic.position + spot)
 
 
 func _pick_enemy() -> PackedScene:

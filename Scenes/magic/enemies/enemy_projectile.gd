@@ -7,8 +7,6 @@ extends Area2D
 @export var damage := 1.0
 ## Distance it flies before disappearing.
 @export var reach := 130.0
-## Turns per second. Leave at 0 to keep pointing where it flies.
-@export var spin := 0.0
 
 var _direction: Vector2
 var _travelled := 0.0
@@ -22,7 +20,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	position += _direction * speed * delta
 	_travelled += speed * delta
-	$Sprite2D.rotation += spin * TAU * delta
 	if _travelled >= reach:
 		queue_free()
 
