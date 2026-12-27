@@ -101,3 +101,14 @@ func take_damage(amount: float) -> void:
 	if is_dead:
 		hide()
 		died.emit()
+
+
+## Returns false when there is nothing to heal, so the pickup can stay.
+func heal(amount: float) -> bool:
+	if is_dead or healthbar.current_health >= healthbar.max_health:
+		return false
+	healthbar.heal(amount)
+	health_changed.emit(healthbar.current_health, healthbar.max_health)
+	animated_sprite.modulate = Color(0.5, 1.6, 0.5)
+	create_tween().tween_property(animated_sprite, "modulate", Color.WHITE, 0.3)
+	return true

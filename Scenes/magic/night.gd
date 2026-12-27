@@ -1,6 +1,7 @@
 extends Node2D
 ## Main scene: spawns night terrors around Magic, tracks kills and unlocks attacks.
 
+const CAT_TREAT = preload("res://Scenes/magic/pickups/cat_treat.tscn")
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
 ## is how often a spawn is this enemy, and "limit" is how many can be alive.
@@ -82,7 +83,7 @@ func _spawn_enemy() -> void:
 	var half_screen := get_viewport_rect().size / camera.zoom / 2.0
 	var distance := maxf(spawn_radius, half_screen.length() + 20.0)
 	enemy.position = magic.position + Vector2.from_angle(randf() * TAU) * distance
-	enemy.defeated.connect(_on_enemy_defeated)
+	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
 	$Entities.add_child(enemy)
 
 
@@ -97,7 +98,16 @@ func _pick_enemy() -> PackedScene:
 	return TOOTH
 
 
-func _on_enemy_defeated() -> void:
+func _drop_treat(at: Vector2) -> void:
+	var treat := CAT_TREAT.instantiate()
+	treat.position = at
+	# Deferred because enemies die in the middle of a collision check.
+	$Pickups.add_child.call_deferred(treat)
+
+
+func _on_enemy_defeated(enemy: Node2D) -> void:
+	if randf() < enemy.treat_chance:
+		_drop_treat(enemy.global_position)
 	kills += 1
 	if UNLOCKS.has(kills):
 		var attack: String = UNLOCKS[kills]

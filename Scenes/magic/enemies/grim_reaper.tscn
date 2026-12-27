@@ -18,6 +18,7 @@ script = ExtResource("1")
 movement_speed = 32.0
 texture_left = ExtResource("6")
 texture_right = ExtResource("2")
+treat_chance = 0.2
 throw_range = 85.0
 throw_interval = 2.2
 projectile_scene = ExtResource("5")

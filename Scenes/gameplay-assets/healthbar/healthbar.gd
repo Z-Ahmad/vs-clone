@@ -12,4 +12,8 @@ func _ready():
 func take_damage(damage: float) -> bool:
 	current_health = max(current_health - damage, 0)
 	$TextureProgressBar.value = current_health
-	return current_health <= 0 
+	return current_health <= 0
+
+func heal(amount: float) -> void:
+	current_health = min(current_health + amount, max_health)
+	$TextureProgressBar.value = current_health

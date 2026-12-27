@@ -17,6 +17,7 @@ script = ExtResource("1")
 movement_speed = 16.0
 animation_fps = 8.0
 frame_count = 11
+treat_chance = 0.35
 throw_range = 150.0
 throw_interval = 3.0
 projectile_scene = ExtResource("5")

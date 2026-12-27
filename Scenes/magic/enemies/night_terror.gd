@@ -12,6 +12,8 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var damage := 10.0
 ## Touching Magic hurts at once, then again this often while still touching.
 @export var damage_interval := 0.9
+## Chance of dropping a cat treat when defeated, from 0 to 1.
+@export var treat_chance := 0.08
 @export var animation_fps := 6.0
 ## Only needed when the sheet has several rows. 0 works it out from the sheet.
 @export var frame_count := 0
