@@ -116,6 +116,10 @@ func knock_back(push: Vector2) -> void:
 	_knockback = push * knockback_taken
 
 
+func current_health() -> float:
+	return $healthbar.current_health
+
+
 ## Hurts again every BLEED_INTERVAL. Getting cut again starts it over instead
 ## of adding a second one.
 func bleed(amount: float, times: int) -> void:

@@ -20,6 +20,7 @@ func _ready() -> void:
 	$Columns/Buttons/Restart.pressed.connect(restarted.emit)
 	$Columns/Buttons/Sound.pressed.connect(_toggle_sound)
 	$Columns/Buttons/Hitboxes.pressed.connect(_toggle_hitboxes)
+	$Columns/Buttons/Fps.pressed.connect(_toggle_fps)
 
 
 ## The game itself ignores keys while paused, so Escape is handled here.
@@ -34,6 +35,7 @@ func open(magic: Node2D) -> void:
 	_show_weapons(magic)
 	_update_sound()
 	_update_hitboxes()
+	_update_fps()
 	show()
 	if not DisplayServer.is_touchscreen_available():
 		$Columns/Buttons/Resume.grab_focus()
@@ -111,6 +113,15 @@ func _clear(container: Container) -> void:
 func _toggle_sound() -> void:
 	AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 	_update_sound()
+
+
+func _toggle_fps() -> void:
+	FpsCounter.showing = not FpsCounter.showing
+	_update_fps()
+
+
+func _update_fps() -> void:
+	$Columns/Buttons/Fps.text = "FPS: on" if FpsCounter.showing else "FPS: off"
 
 
 func _toggle_hitboxes() -> void:

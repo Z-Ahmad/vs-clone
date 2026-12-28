@@ -35,7 +35,8 @@ const FRONT_ANGLE = 25.0
 @export var bananarang_gap := 0.25
 
 # "range" is how close a target must be before the attack fires. The tail whip
-# and katana have none: they never aim, and swing whenever they are ready.
+# has none: it never aims, and swings whenever it is ready. The katana only
+# counts enemies on the side the cat faces.
 # "timer" counts down the seconds until it can fire again. Bananarangs have a
 # timer each instead, and it only starts once that one has been caught.
 @onready var attacks := {
@@ -43,7 +44,7 @@ const FRONT_ANGLE = 25.0
 	"tail_whip": {"scene": tail_whip_scene, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
 	"hairball": {"scene": hairball_scene, "range": 170.0, "cooldown": 0.8, "timer": 0.0, "unlocked": false},
 	"bananarang": {"scene": bananarang_scene, "range": 135.0, "cooldown": 0.6, "timer": 0.0, "unlocked": false},
-	"katana": {"scene": katana_scene, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
+	"katana": {"scene": katana_scene, "range": 100.0, "cooldown": 10.0, "timer": 0.0, "unlocked": false},
 	"laser": {"scene": laser_scene, "range": 200.0, "cooldown": 1.6, "timer": 0.0, "unlocked": false},
 }
 
@@ -118,7 +119,10 @@ func _update_attacks(delta: float) -> void:
 		if not attack.unlocked or attack.timer > 0:
 			continue
 		var direction := Vector2.ZERO
-		if attack.has("range"):
+		if id == "katana":
+			if not _enemy_in_front(attack.range):
+				continue
+		elif attack.has("range"):
 			if target == null or not _in_range(id, target):
 				continue
 			direction = global_position.direction_to(target.global_position)
@@ -151,6 +155,14 @@ func _update_bananarangs(delta: float, target: Node2D) -> void:
 
 func _on_bananarang_caught(index: int) -> void:
 	_bananarang_timers[index] = weapon_cooldown("bananarang")
+
+
+func _enemy_in_front(reach: float) -> bool:
+	for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
+		var offset := enemy.global_position - global_position
+		if offset.length() <= reach and (offset.x < 0) == facing_left:
+			return true
+	return false
 
 
 func _in_range(id: String, target: Node2D) -> bool:
@@ -248,6 +260,8 @@ func weapon_cooldown(id: String) -> float:
 
 ## One line for the pause menu, such as "20 damage every 0.5s".
 func describe_attack(id: String) -> String:
+	if id == "katana":
+		return "Half of their health every %ss" % MagicAttack.short_number(weapon_cooldown(id))
 	var attack: MagicAttack = attacks[id].scene.instantiate()
 	attack.scale_damage(weapon_damage(id))
 	var wording := "%s damage, %ss after a catch" if id == "bananarang" else "%s damage every %ss"
