@@ -58,7 +58,8 @@ const RESTART_DELAY = 0.6
 @onready var magic = $Entities/Magic
 @onready var camera: Camera2D = $Camera2D
 @onready var icons := {"tail_whip": $HUD/Safe/Attacks/TailWhip, "hairball": $HUD/Safe/Attacks/Hairball,
-	"scratch": $HUD/Safe/Attacks/Scratch, "bananarang": $HUD/Safe/Attacks/Bananarang}
+	"scratch": $HUD/Safe/Attacks/Scratch, "bananarang": $HUD/Safe/Attacks/Bananarang,
+	"katana": $HUD/Safe/Attacks/Katana, "laser": $HUD/Safe/Attacks/Laser}
 
 var kills := 0
 var level := 1

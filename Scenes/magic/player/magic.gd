@@ -29,11 +29,13 @@ const FRONT_ANGLE = 25.0
 @export var tail_whip_scene: PackedScene
 @export var hairball_scene: PackedScene
 @export var bananarang_scene: PackedScene
+@export var katana_scene: PackedScene
+@export var laser_scene: PackedScene
 ## When several bananarangs are ready, wait this long between throws.
 @export var bananarang_gap := 0.25
 
 # "range" is how close a target must be before the attack fires. The tail whip
-# has none: it never aims, and swings whenever it is ready.
+# and katana have none: they never aim, and swing whenever they are ready.
 # "timer" counts down the seconds until it can fire again. Bananarangs have a
 # timer each instead, and it only starts once that one has been caught.
 @onready var attacks := {
@@ -41,6 +43,8 @@ const FRONT_ANGLE = 25.0
 	"tail_whip": {"scene": tail_whip_scene, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
 	"hairball": {"scene": hairball_scene, "range": 170.0, "cooldown": 0.8, "timer": 0.0, "unlocked": false},
 	"bananarang": {"scene": bananarang_scene, "range": 135.0, "cooldown": 0.6, "timer": 0.0, "unlocked": false},
+	"katana": {"scene": katana_scene, "cooldown": 1.0, "timer": 0.0, "unlocked": false},
+	"laser": {"scene": laser_scene, "range": 200.0, "cooldown": 1.6, "timer": 0.0, "unlocked": false},
 }
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -159,6 +163,10 @@ func _attack(id: String, direction: Vector2) -> void:
 	match id:
 		"tail_whip":
 			_swing_tail()
+		"katana":
+			var katana: Katana = _spawn(id, Vector2.LEFT if facing_left else Vector2.RIGHT)
+			katana.bleed_ticks += Upgrades.BLEED_STEP * level("katana_bleed")
+			add_child(katana)
 		"hairball":
 			var count := 1 + level("more_hairballs")
 			for i in count:
@@ -233,6 +241,8 @@ func weapon_cooldown(id: String) -> float:
 	var seconds: float = attacks[id].cooldown * cooldown_scale()
 	if id == "bananarang":
 		seconds /= 1.0 + Upgrades.CATCH_STEP * level("bananarang_cooldown")
+	elif id == "laser":
+		seconds /= 1.0 + Upgrades.RECHARGE_STEP * level("laser_cooldown")
 	return seconds
 
 
@@ -270,6 +280,7 @@ func take_damage(amount: float) -> void:
 	if is_dead or _invulnerable > 0:
 		return
 	_invulnerable = invulnerable_time
+	$HurtSound.play()
 	flash.play()
 	is_dead = healthbar.take_damage(amount)
 	health_changed.emit(healthbar.current_health, healthbar.max_health)
@@ -283,6 +294,7 @@ func heal(amount: float) -> bool:
 	if is_dead or healthbar.current_health >= healthbar.max_health:
 		return false
 	healthbar.heal(amount)
+	$HealSound.play()
 	health_changed.emit(healthbar.current_health, healthbar.max_health)
 	animated_sprite.modulate = Color(0.5, 1.6, 0.5)
 	create_tween().tween_property(animated_sprite, "modulate", Color.WHITE, 0.3)

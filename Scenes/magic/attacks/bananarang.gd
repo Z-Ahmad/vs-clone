@@ -1,7 +1,8 @@
 class_name Bananarang
 extends MagicAttack
 ## Flies out, slows down, then speeds back to whoever threw it. Goes through
-## every enemy and hits each one once on the way out and once on the way back.
+## every enemy and hits each one once on the way out and once on the way back,
+## a bit weaker each time.
 
 signal caught
 
@@ -12,6 +13,10 @@ const CATCH_DISTANCE = 12.0
 @export var reach := 125.0
 @export var max_return_speed := 380.0
 @export var turns_per_second := 2.5
+## Each hit does this much of the last one's damage, down to a lowest share of
+## the first one's.
+@export var damage_kept := 0.85
+@export var lowest_damage := 0.4
 
 var thrower: Node2D
 var _direction: Vector2
@@ -20,6 +25,7 @@ var _slowing: float
 var _returning := false
 ## Enemies hit since it was thrown or turned around.
 var _hit: Array[Node2D] = []
+var _strength := 1.0
 
 
 func _ready() -> void:
@@ -51,7 +57,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body in _hit:
+	if body in _hit or not body.has_method("take_damage"):
 		return
 	_hit.append(body)
-	super(body)
+	body.take_damage(damage * _strength)
+	_strength = maxf(_strength * damage_kept, lowest_damage)
+
+
+func damage_text() -> String:
+	return "%s-%s" % [short_number(damage * lowest_damage), short_number(damage)]

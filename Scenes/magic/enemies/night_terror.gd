@@ -8,6 +8,8 @@ signal defeated
 
 ## How quickly knockback wears off.
 const KNOCKBACK_FADE = 8.0
+## Seconds between bleeds.
+const BLEED_INTERVAL = 0.5
 
 const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 
@@ -50,6 +52,9 @@ var _cooldown := 0.0
 var _throw_timer := 0.6
 var _knockback := Vector2.ZERO
 var _animation_time := randf()
+var _bleed_damage := 0.0
+var _bleeds_left := 0
+var _bleed_timer := 0.0
 
 
 func _ready() -> void:
@@ -63,6 +68,9 @@ func _physics_process(delta: float) -> void:
 	_animation_time += delta
 	sprite.frame = int(_animation_time * animation_fps) % frame_count
 	_cooldown -= delta
+	_update_bleeding(delta)
+	if is_dead:
+		return
 
 	if magic == null or magic.is_dead:
 		$Movement.movement_speed = 0.0
@@ -106,6 +114,25 @@ func _throw() -> void:
 
 func knock_back(push: Vector2) -> void:
 	_knockback = push * knockback_taken
+
+
+## Hurts again every BLEED_INTERVAL. Getting cut again starts it over instead
+## of adding a second one.
+func bleed(amount: float, times: int) -> void:
+	if _bleeds_left == 0:
+		_bleed_timer = BLEED_INTERVAL
+	_bleed_damage = maxf(amount, _bleed_damage if _bleeds_left > 0 else 0.0)
+	_bleeds_left = maxi(times, _bleeds_left)
+
+
+func _update_bleeding(delta: float) -> void:
+	if _bleeds_left == 0:
+		return
+	_bleed_timer -= delta
+	if _bleed_timer <= 0:
+		_bleed_timer += BLEED_INTERVAL
+		_bleeds_left -= 1
+		take_damage(_bleed_damage)
 
 
 func take_damage(amount: float) -> void:

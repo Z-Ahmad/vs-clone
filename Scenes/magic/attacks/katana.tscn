@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/magic/attacks/katana.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/katana.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(42, 14)
+
+[node name="Katana" type="Area2D" groups=["attack"]]
+z_index = 5
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("1")
+damage = 18.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(27, 1)
+rotation = 1.5708
+texture = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(21, 0)
+shape = SubResource("shape")

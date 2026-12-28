@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://Scenes/magic/ui/hitboxes.gd" id="12"]
 [ext_resource type="Script" path="res://Scenes/magic/ui/cat_select.gd" id="13"]
 [ext_resource type="Texture2D" path="res://Sprites/magic/bananarang.png" id="14"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/katana.png" id="15"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/laser_pointer.png" id="16"]
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 bg_color = Color(0.1, 0.08, 0.16, 1)
@@ -145,7 +147,7 @@ script = ExtResource("11")
 [node name="Attacks" type="HBoxContainer" parent="HUD/Safe"]
 offset_left = 8.0
 offset_top = 44.0
-offset_right = 148.0
+offset_right = 220.0
 offset_bottom = 76.0
 
 [node name="Scratch" type="TextureRect" parent="HUD/Safe/Attacks"]
@@ -163,6 +165,14 @@ texture = ExtResource("7")
 [node name="Bananarang" type="TextureRect" parent="HUD/Safe/Attacks"]
 layout_mode = 2
 texture = ExtResource("14")
+
+[node name="Katana" type="TextureRect" parent="HUD/Safe/Attacks"]
+layout_mode = 2
+texture = ExtResource("15")
+
+[node name="Laser" type="TextureRect" parent="HUD/Safe/Attacks"]
+layout_mode = 2
+texture = ExtResource("16")
 
 [node name="Time" type="Label" parent="HUD/Safe"]
 anchor_left = 0.5
@@ -359,8 +369,13 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("panel")
 
-[node name="List" type="VBoxContainer" parent="HUD/PauseMenu/Columns/Weapons"]
+[node name="Scroll" type="ScrollContainer" parent="HUD/PauseMenu/Columns/Weapons"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="HUD/PauseMenu/Columns/Weapons/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
 [node name="Music" type="AudioStreamPlayer" parent="."]

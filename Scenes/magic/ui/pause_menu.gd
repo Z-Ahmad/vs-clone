@@ -8,9 +8,11 @@ signal restarted
 const GOOD = Color(0.65, 0.95, 0.72)
 const PLAIN = Color(0.82, 0.8, 0.9)
 const FONT_SIZE = 12
+## The weapon list scrolls once it is taller than this.
+const MAX_LIST_HEIGHT = 310.0
 
 @onready var stats: GridContainer = $Columns/Stats/Rows
-@onready var weapons: VBoxContainer = $Columns/Weapons/List
+@onready var weapons: VBoxContainer = $Columns/Weapons/Scroll/List
 
 
 func _ready() -> void:
@@ -70,6 +72,7 @@ func _show_weapons(magic: Node2D) -> void:
 		icon.custom_minimum_size = Vector2(32, 32)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.size_flags_vertical = SIZE_SHRINK_BEGIN
+		icon.mouse_filter = MOUSE_FILTER_PASS
 		row.add_child(icon)
 
 		var lines := VBoxContainer.new()
@@ -81,6 +84,9 @@ func _show_weapons(magic: Node2D) -> void:
 			var upgrade: Dictionary = Upgrades.ALL[upgrade_id]
 			if upgrade.needs == id and magic.level(upgrade_id) > 0:
 				lines.add_child(_label("%s  %d/%d" % [upgrade.name, magic.level(upgrade_id), upgrade.max], GOOD))
+	var size_needed := weapons.get_combined_minimum_size()
+	$Columns/Weapons/Scroll.custom_minimum_size = Vector2(size_needed.x + 12, minf(size_needed.y, MAX_LIST_HEIGHT))
+	$Columns/Weapons/Scroll.scroll_vertical = 0
 
 
 func _label(text: String, color: Color, font_size := FONT_SIZE) -> Label:

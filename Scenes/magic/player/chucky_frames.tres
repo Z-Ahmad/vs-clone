@@ -1,0 +1,128 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/magic/chucky_neutral.png" id="neutral"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/chucky_walk_right.png" id="walk_right"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/chucky_walk_front.png" id="walk_front"]
+
+[sub_resource type="AtlasTexture" id="neutral_0"]
+atlas = ExtResource("neutral")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_1"]
+atlas = ExtResource("neutral")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_2"]
+atlas = ExtResource("neutral")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_3"]
+atlas = ExtResource("neutral")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_4"]
+atlas = ExtResource("neutral")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_5"]
+atlas = ExtResource("neutral")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="neutral_6"]
+atlas = ExtResource("neutral")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_right_0"]
+atlas = ExtResource("walk_right")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_right_1"]
+atlas = ExtResource("walk_right")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_right_2"]
+atlas = ExtResource("walk_right")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_right_3"]
+atlas = ExtResource("walk_right")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_0"]
+atlas = ExtResource("walk_front")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_1"]
+atlas = ExtResource("walk_front")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_2"]
+atlas = ExtResource("walk_front")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="walk_front_3"]
+atlas = ExtResource("walk_front")
+region = Rect2(192, 0, 64, 64)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("neutral_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("neutral_6")
+}],
+"loop": true,
+"name": &"neutral",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_3")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_3")
+}],
+"loop": true,
+"name": &"walk_front",
+"speed": 8.0
+}]

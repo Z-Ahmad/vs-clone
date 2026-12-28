@@ -7,6 +7,10 @@
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/tail_whip.tscn" id="tail"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/hairball.tscn" id="hair"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/bananarang.tscn" id="banana"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/attacks/katana.tscn" id="katana"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/attacks/laser.tscn" id="laser"]
+[ext_resource type="AudioStream" path="res://Audio/magic/hurt.wav" id="hurt"]
+[ext_resource type="AudioStream" path="res://Audio/magic/heal.wav" id="heal"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 6.0
@@ -18,6 +22,8 @@ scratch_scene = ExtResource("scr")
 tail_whip_scene = ExtResource("tail")
 hairball_scene = ExtResource("hair")
 bananarang_scene = ExtResource("banana")
+katana_scene = ExtResource("katana")
+laser_scene = ExtResource("laser")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, 3)
@@ -33,3 +39,15 @@ max_health = 9.0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 6)
 shape = SubResource("body")
+
+[node name="HurtSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("hurt")
+volume_db = 4.0
+max_polyphony = 3
+
+[node name="HealSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("heal")
+volume_db = 2.0
+max_polyphony = 2

@@ -18,6 +18,9 @@ func _physics_process(delta: float) -> void:
 	_animation_time += delta
 	sprite.frame = int(_animation_time * animation_fps) % frame_count
 	_cooldown -= delta
+	_update_bleeding(delta)
+	if is_dead:
+		return
 	global_position.x += direction * movement_speed * delta
 	if (global_position.x - magic.global_position.x) * direction > leave_distance:
 		queue_free()
