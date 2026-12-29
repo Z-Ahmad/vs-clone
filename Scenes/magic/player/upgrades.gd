@@ -1,6 +1,7 @@
 class_name Upgrades
 ## Everything a level-up can offer. "needs" is the weapon that must be owned
-## first and "max" is how many times it can be taken. What each one does is in
+## first, "after" lists upgrades that must have been taken a number of times,
+## and "max" is how many times it can be taken. What each one does is in
 ## magic.gd, using the amounts below.
 
 const BIGGER_STEP = 0.2
@@ -13,6 +14,8 @@ const WEAPON_DAMAGE_STEP = 0.25
 ## Each Quick Catch makes bananarangs ready this much faster.
 const CATCH_STEP = 0.25
 const RECHARGE_STEP = 0.2
+## Each Stinkier Breath makes it hurt this much more often.
+const BREATH_STEP = 0.2
 ## Extra frames (60 a second) from each Longer Beam.
 const BEAM_STEP = 12
 ## Extra bleeds from each Deep Cuts.
@@ -24,6 +27,7 @@ const HAIRBALL = preload("res://Sprites/magic/hairball.png")
 const BANANARANG = preload("res://Sprites/magic/bananarang.png")
 const KATANA = preload("res://Sprites/magic/katana.png")
 const LASER = preload("res://Sprites/magic/laser_pointer.png")
+const FISH_BREATH = preload("res://Sprites/magic/fish_breath_icon.png")
 const MILK = preload("res://Sprites/magic/milk.png")
 
 const WEAPONS = {
@@ -33,6 +37,7 @@ const WEAPONS = {
 	"bananarang": {"name": "Bananarang", "icon": BANANARANG},
 	"katana": {"name": "Katana", "icon": KATANA},
 	"laser": {"name": "Laser Pointer", "icon": LASER},
+	"fish_breath": {"name": "Fish Breath", "icon": FISH_BREATH},
 }
 
 const ALL = {
@@ -42,8 +47,10 @@ const ALL = {
 	"bananarang": {"name": "Bananarang", "text": "Flies there and back, a bit weaker with each hit", "icon": BANANARANG, "needs": "", "max": 1, "weapon": true},
 	"katana": {"name": "Katana", "text": "Halves the health of everything on one side", "icon": KATANA, "needs": "", "max": 1, "weapon": true},
 	"laser": {"name": "Laser Pointer", "text": "Burns through every enemy in a line", "icon": LASER, "needs": "", "max": 1, "weapon": true},
+	"fish_breath": {"name": "Fish Breath", "text": "A stinky cloud that hurts everything close by", "icon": FISH_BREATH, "needs": "", "max": 1, "weapon": true},
 	"milk": {"name": "Milk", "text": "All weapons do 10% more damage", "icon": MILK, "needs": "", "max": 5},
 	"scratch_damage": {"name": "Sharp Claws", "text": "Scratch does 25% more damage", "icon": SCRATCH, "needs": "scratch", "max": 4},
+	"triple_scratch": {"name": "Triple Scratch", "text": "Scratch claws 3 times in a row", "icon": SCRATCH, "needs": "scratch", "after": {"scratch_damage": 3}, "max": 1},
 	"tail_whip_damage": {"name": "Strong Tail", "text": "Tail Whip does 25% more damage", "icon": TAIL, "needs": "tail_whip", "max": 4},
 	"hairball_damage": {"name": "Dense Hairballs", "text": "Hairballs do 25% more damage", "icon": HAIRBALL, "needs": "hairball", "max": 4},
 	"more_bananarangs": {"name": "Extra Bananarang", "text": "+1 bananarang to throw", "icon": BANANARANG, "needs": "bananarang", "max": 3},
@@ -54,6 +61,7 @@ const ALL = {
 	"laser_damage": {"name": "Brighter Laser", "text": "Laser Pointer does 25% more damage", "icon": LASER, "needs": "laser", "max": 4},
 	"laser_cooldown": {"name": "Fresh Batteries", "text": "Laser Pointer is ready 20% faster", "icon": LASER, "needs": "laser", "max": 3},
 	"laser_length": {"name": "Longer Beam", "text": "Laser Pointer burns for 0.2s longer", "icon": LASER, "needs": "laser", "max": 3},
+	"fish_breath_speed": {"name": "Stinkier Breath", "text": "Fish Breath hurts 20% more often", "icon": FISH_BREATH, "needs": "fish_breath", "max": 4},
 	"more_hairballs": {"name": "Extra Hairball", "text": "+1 hairball per shot", "icon": HAIRBALL, "needs": "hairball", "max": 3},
 	"ricochet": {"name": "Ricochet", "text": "Hairballs bounce to 1 more enemy", "icon": HAIRBALL, "needs": "hairball", "max": 3},
 	"projectile_speed": {"name": "Fast Hairballs", "text": "Hairballs fly 25% faster and farther", "icon": HAIRBALL, "needs": "hairball", "max": 3},
@@ -80,6 +88,9 @@ static func pick(levels: Dictionary, count: int) -> Array[String]:
 		if levels.get(id, 0) >= upgrade.max:
 			continue
 		if upgrade.needs != "" and levels.get(upgrade.needs, 0) == 0:
+			continue
+		var after: Dictionary = upgrade.get("after", {})
+		if after.keys().any(func(other): return levels.get(other, 0) < after[other]):
 			continue
 		if upgrade.has("weapon"):
 			weapons.append(id)

@@ -72,7 +72,8 @@ const RESTART_DELAY = 0.6
 @onready var camera: Camera2D = $Camera2D
 @onready var icons := {"tail_whip": $HUD/Safe/Attacks/TailWhip, "hairball": $HUD/Safe/Attacks/Hairball,
 	"scratch": $HUD/Safe/Attacks/Scratch, "bananarang": $HUD/Safe/Attacks/Bananarang,
-	"katana": $HUD/Safe/Attacks/Katana, "laser": $HUD/Safe/Attacks/Laser}
+	"katana": $HUD/Safe/Attacks/Katana, "laser": $HUD/Safe/Attacks/Laser,
+	"fish_breath": $HUD/Safe/Attacks/FishBreath}
 
 var kills := 0
 var level := 1
@@ -112,7 +113,17 @@ func _choose_cat_and_level() -> void:
 	$HUD/LevelSelect.open()
 	Levels.current = await $HUD/LevelSelect.chosen
 	$Floor.show_level(Levels.current)
+	_play_music(Levels.current)
 	get_tree().paused = false
+
+
+## The menus play Dreamland's song, so there it just keeps going.
+func _play_music(id: String) -> void:
+	if $Music.stream == Levels.ALL[id].music:
+		return
+	$Music.stream = Levels.ALL[id].music
+	$Music.volume_db = Levels.ALL[id].volume
+	$Music.play()
 
 
 ## In the order they were picked up.

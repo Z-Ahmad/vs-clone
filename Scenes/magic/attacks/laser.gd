@@ -16,6 +16,9 @@ const PIECE = Rect2(8, 13, 16, 5)
 ## Frames between burns, counted for each enemy from when the beam first
 ## touches it. "damage" is what each burn does.
 const BURN_EVERY = 12
+## The sound loops for as long as the beam lasts, and gets this much quieter
+## each frame while the beam shrinks away.
+const FADE_PER_FRAME = 3.0
 
 ## Extra frames at its brightest, from upgrades.
 var longer := 0
@@ -38,6 +41,8 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	frame += 1
+	if _step > BRIGHTEST:
+		$Sound.volume_db -= FADE_PER_FRAME
 	if frame >= STEP_FRAMES[_step] + (longer if _step == BRIGHTEST else 0):
 		frame = 0
 		_step += 1

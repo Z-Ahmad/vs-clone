@@ -1,12 +1,13 @@
 class_name Levels
 ## The levels to choose from. "sky" tiles fill holes in the ground, and a level
-## without any has solid ground.
+## without any has solid ground. "volume" evens out how loud the songs are.
 
 const TILE = 32
 
 const ALL = {
 	"dreamland": {
 		"name": "Dreamland", "text": "Purple with starry holes",
+		"music": preload("res://Audio/magic/caves.wav"), "volume": -8.0,
 		"ground": [
 			preload("res://Sprites/magic/floor/ground_1.png"), preload("res://Sprites/magic/floor/ground_2.png"),
 			preload("res://Sprites/magic/floor/ground_3.png"), preload("res://Sprites/magic/floor/ground_4.png"),
@@ -18,6 +19,7 @@ const ALL = {
 	},
 	"meadow": {
 		"name": "Meadow", "text": "Wide open green",
+		"music": preload("res://Audio/magic/meadow.wav"), "volume": -3.0,
 		"ground": [
 			preload("res://Sprites/magic/floor/green_1.png"), preload("res://Sprites/magic/floor/green_2.png"),
 			preload("res://Sprites/magic/floor/green_3.png"), preload("res://Sprites/magic/floor/green_4.png"),

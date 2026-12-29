@@ -11,4 +11,3 @@ texture = ExtResource("2")
 
 [node name="Glint" parent="." index="1" instance=ExtResource("3")]
 position = Vector2(2, -5)
-scale = Vector2(0.6, 0.6)

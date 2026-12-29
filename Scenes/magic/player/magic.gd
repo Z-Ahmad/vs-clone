@@ -25,18 +25,21 @@ const FRONT_ANGLE = 25.0
 ## Push from the first Heavy Tail, and how much each further one adds.
 @export var knockback_base := 200.0
 @export var knockback_step := 70.0
+## Seconds between the claws of Triple Scratch. Matches its sound.
+@export var claw_gap := 0.11
 @export var scratch_scene: PackedScene
 @export var tail_whip_scene: PackedScene
 @export var hairball_scene: PackedScene
 @export var bananarang_scene: PackedScene
 @export var katana_scene: PackedScene
 @export var laser_scene: PackedScene
+@export var fish_breath_scene: PackedScene
 ## When several bananarangs are ready, wait this long between throws.
 @export var bananarang_gap := 0.25
 
 # "range" is how close a target must be before the attack fires. The tail whip
-# has none: it never aims, and swings whenever it is ready. The katana only
-# counts enemies on the side the cat faces.
+# and fish breath have none: they never aim, and go off whenever they are ready.
+# The katana only counts enemies on the side the cat faces.
 # "timer" counts down the seconds until it can fire again. Bananarangs have a
 # timer each instead, and it only starts once that one has been caught.
 @onready var attacks := {
@@ -46,6 +49,7 @@ const FRONT_ANGLE = 25.0
 	"bananarang": {"scene": bananarang_scene, "range": 135.0, "cooldown": 0.6, "timer": 0.0, "unlocked": false},
 	"katana": {"scene": katana_scene, "range": 100.0, "cooldown": 10.0, "timer": 0.0, "unlocked": false},
 	"laser": {"scene": laser_scene, "range": 200.0, "cooldown": 1.6, "timer": 0.0, "unlocked": false},
+	"fish_breath": {"scene": fish_breath_scene, "cooldown": 0.6, "timer": 0.0, "unlocked": false},
 }
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -60,6 +64,7 @@ var is_dead := false
 var cat := ""
 var _invulnerable := 0.0
 var _beam: Laser
+var _breath: FishBreath
 ## Seconds until each bananarang can be thrown. INF while it is in the air.
 var _bananarang_timers: Array[float] = []
 var _bananarang_wait := 0.0
@@ -78,6 +83,9 @@ func become(id: String) -> void:
 	levels = {}
 	for attack: Dictionary in attacks.values():
 		attack.unlocked = false
+	if is_instance_valid(_breath):
+		_breath.queue_free()
+		_breath = null
 	take_upgrade(Cats.ALL[id].weapon)
 
 
@@ -153,6 +161,7 @@ func _update_bananarangs(delta: float, target: Node2D) -> void:
 			banana.thrower = self
 			banana.caught.connect(_on_bananarang_caught.bind(i))
 			get_tree().current_scene.add_child(banana)
+			$BananarangSound.play()
 			return
 
 
@@ -176,6 +185,10 @@ func _in_range(id: String, target: Node2D) -> bool:
 
 func _attack(id: String, direction: Vector2) -> void:
 	match id:
+		"scratch":
+			_scratch(direction)
+		"fish_breath":
+			_breathe()
 		"tail_whip":
 			_swing_tail()
 		"katana":
@@ -196,6 +209,36 @@ func _attack(id: String, direction: Vector2) -> void:
 				get_tree().current_scene.add_child(ball)
 		_:
 			add_child(_spawn(id, direction)) # stays attached to Magic
+
+
+## Triple Scratch claws three times in the same spot, the middle one mirrored.
+func _scratch(direction: Vector2) -> void:
+	if level("triple_scratch") == 0:
+		$ScratchSound.play()
+		add_child(_spawn("scratch", direction))
+		return
+	$TripleScratchSound.play()
+	for i in 3:
+		var claw := _spawn("scratch", direction)
+		if i == 1:
+			claw.scale.y *= -1
+		add_child(claw)
+		await get_tree().create_timer(claw_gap, false).timeout
+		if is_dead:
+			return
+
+
+## The cloud stays, so it is only made once and then kept up to date.
+func _breathe() -> void:
+	var updated: FishBreath = _spawn("fish_breath", Vector2.ZERO)
+	if not is_instance_valid(_breath):
+		_breath = updated
+		add_child(_breath)
+		return
+	_breath.scale = updated.scale
+	_breath.damage = updated.damage
+	updated.free()
+	_breath.pulse()
 
 
 ## Her tail is behind her, so it first swings behind and low, with the
@@ -257,7 +300,6 @@ func cooldown_scale() -> float:
 	return 1.0 / (1.0 + Upgrades.ATTACK_SPEED_STEP * level("attack_speed"))
 
 
-## Seconds between attacks. For a bananarang, from catching it to throwing it.
 ## How much of a weapon's cooldown is left, from 1 to 0. Bananarangs count from
 ## the catch, and only the next one that is ready matters.
 func cooldown_left(id: String) -> float:
@@ -267,12 +309,15 @@ func cooldown_left(id: String) -> float:
 	return clampf(seconds / weapon_cooldown(id), 0.0, 1.0)
 
 
+## Seconds between attacks. For a bananarang, from catching it to throwing it.
 func weapon_cooldown(id: String) -> float:
 	var seconds: float = attacks[id].cooldown * cooldown_scale()
 	if id == "bananarang":
 		seconds /= 1.0 + Upgrades.CATCH_STEP * level("bananarang_cooldown")
 	elif id == "laser":
 		seconds /= 1.0 + Upgrades.RECHARGE_STEP * level("laser_cooldown")
+	elif id == "fish_breath":
+		seconds /= 1.0 + Upgrades.BREATH_STEP * level("fish_breath_speed")
 	return seconds
 
 
@@ -285,6 +330,8 @@ func describe_attack(id: String) -> String:
 	if attack is Laser:
 		attack.longer = Upgrades.BEAM_STEP * level("laser_length")
 	var wording := "%s damage, %ss after a catch" if id == "bananarang" else "%s damage every %ss"
+	if id == "scratch" and level("triple_scratch") > 0:
+		wording = "3 x " + wording
 	var text := wording % [attack.damage_text(), MagicAttack.short_number(weapon_cooldown(id))]
 	attack.free()
 	return text

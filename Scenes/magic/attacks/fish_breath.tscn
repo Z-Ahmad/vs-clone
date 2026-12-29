@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/magic/attacks/fish_breath.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/fish_breath.png" id="2"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 30.0
+
+[node name="FishBreath" type="Area2D" groups=["attack"]]
+z_index = -5
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("1")
+damage = 7.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+hframes = 7
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

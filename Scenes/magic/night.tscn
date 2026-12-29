@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="AudioStream" path="res://Audio/magic/caves.wav" id="music"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/fish_breath_icon.png" id="fish"]
 [ext_resource type="Script" path="res://Scenes/magic/night.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/player/magic.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/camera/camera_2d.tscn" id="3"]
@@ -184,6 +185,14 @@ texture_filter = 4
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture = ExtResource("16")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FishBreath" type="TextureRect" parent="HUD/Safe/Attacks"]
+texture_filter = 4
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("fish")
 expand_mode = 1
 stretch_mode = 5
 

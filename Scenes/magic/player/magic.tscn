@@ -9,7 +9,11 @@
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/bananarang.tscn" id="banana"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/katana.tscn" id="katana"]
 [ext_resource type="PackedScene" path="res://Scenes/magic/attacks/laser.tscn" id="laser"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/attacks/fish_breath.tscn" id="fish"]
 [ext_resource type="AudioStream" path="res://Audio/magic/hurt.wav" id="hurt"]
+[ext_resource type="AudioStream" path="res://Audio/magic/scratch.wav" id="snd_scratch"]
+[ext_resource type="AudioStream" path="res://Audio/magic/scratch_triple.wav" id="snd_triple"]
+[ext_resource type="AudioStream" path="res://Audio/magic/bananarang.wav" id="snd_banana"]
 [ext_resource type="AudioStream" path="res://Audio/magic/heal.wav" id="heal"]
 
 [sub_resource type="CircleShape2D" id="body"]
@@ -24,6 +28,7 @@ hairball_scene = ExtResource("hair")
 bananarang_scene = ExtResource("banana")
 katana_scene = ExtResource("katana")
 laser_scene = ExtResource("laser")
+fish_breath_scene = ExtResource("fish")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, 3)
@@ -51,3 +56,18 @@ process_mode = 3
 stream = ExtResource("heal")
 volume_db = 2.0
 max_polyphony = 2
+
+[node name="ScratchSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_scratch")
+volume_db = -9.0
+max_polyphony = 2
+
+[node name="TripleScratchSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_triple")
+volume_db = -9.0
+max_polyphony = 2
+
+[node name="BananarangSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_banana")
+volume_db = 3.0
+max_polyphony = 3

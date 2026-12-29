@@ -1,9 +1,6 @@
 extends Sprite2D
 ## A sparkle over the rarer pickups. Grows, shrinks again, then waits a bit.
 
-## The sheet has two bigger pictures after this one, but they hide the pickup.
-const BIGGEST = 4
-
 @export var animation_fps := 14.0
 ## Seconds between sparkles.
 @export var pause := 0.9
@@ -15,9 +12,15 @@ const BIGGEST = 4
 func _physics_process(delta: float) -> void:
 	_age = fmod(_age + delta, _cycle())
 	var step := int(_age * animation_fps)
-	# 0 is empty, so it also covers the wait.
-	frame = maxi(0, BIGGEST - absi(step - BIGGEST))
+	visible = step < _steps()
+	if visible:
+		frame = hframes - 1 - absi(step - hframes + 1)
 
 
 func _cycle() -> float:
-	return 2.0 * BIGGEST / animation_fps + pause
+	return _steps() / animation_fps + pause
+
+
+## Up to the last picture and back down again.
+func _steps() -> int:
+	return 2 * hframes - 1
