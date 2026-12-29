@@ -1,22 +1,25 @@
 class_name Cats
 ## The cats to choose from and the weapon each one starts with. "top" is where
-## the ears begin in the sprite sheet.
+## the ears begin in the sprite sheet, and "tail" is what Tail Whip swings.
 
 const ALL = {
 	"magic": {
 		"name": "Magic", "text": "Strong up close", "weapon": "scratch",
 		"frames": preload("res://Scenes/magic/player/magic_frames.tres"),
 		"top": 7,
+		"tail": preload("res://Sprites/magic/tail_whip.png"),
 	},
 	"pickles": {
 		"name": "Pickles", "text": "Goes through crowds", "weapon": "bananarang",
 		"frames": preload("res://Scenes/magic/player/pickles_frames.tres"),
 		"top": 5,
+		"tail": preload("res://Sprites/magic/tail_whip.png"),
 	},
 	"chucky": {
 		"name": "Chucky", "text": "Leaves enemies bleeding", "weapon": "katana",
 		"frames": preload("res://Scenes/magic/player/chucky_frames.tres"),
 		"top": 2,
+		"tail": preload("res://Sprites/magic/tail_whip_orange.png"),
 	},
 }
 

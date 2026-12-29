@@ -5,6 +5,9 @@ extends Node2D
 const CAT_TREAT = preload("res://Scenes/magic/pickups/cat_treat.tscn")
 const GOLDEN_TREAT = preload("res://Scenes/magic/pickups/golden_treat.tscn")
 const CATS_EYE = preload("res://Scenes/magic/pickups/cats_eye.tscn")
+const BLUE_CATS_EYE = preload("res://Scenes/magic/pickups/blue_cats_eye.tscn")
+## A blue gem is worth this many of the enemy's normal gems.
+const BLUE_GEM_WORTH = 4
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
 ## is how often a spawn is this enemy, and "limit" is how many can be alive.
@@ -45,6 +48,11 @@ const RESTART_DELAY = 0.6
 ## max_damage_scale times as much.
 @export var damage_growth := 0.1
 @export var max_damage_scale := 2.0
+## Chance that an enemy drops a blue gem instead of a normal one, how much
+## each minute of the night adds, and the most it can be.
+@export var blue_gem_chance := 0.01
+@export var blue_gem_growth := 0.005
+@export var max_blue_gem_chance := 0.1
 ## Enemies left this far beyond where new ones appear are moved to the other
 ## side of the screen, so they can't be outrun for good.
 @export var straggler_margin := 40.0
@@ -109,6 +117,7 @@ func _choose_cat_and_level() -> void:
 
 ## In the order they were picked up.
 func _show_owned_weapons() -> void:
+	icons.tail_whip.texture = Cats.ALL[magic.cat].tail
 	for id: String in icons:
 		icons[id].visible = magic.level(id) > 0
 	var place := 0
@@ -191,6 +200,10 @@ func enemy_speed_scale() -> float:
 
 func enemy_damage_scale() -> float:
 	return minf(1.0 + damage_growth * elapsed / 60.0, max_damage_scale)
+
+
+func current_blue_gem_chance() -> float:
+	return minf(blue_gem_chance + blue_gem_growth * elapsed / 60.0, max_blue_gem_chance)
 
 
 func _half_screen() -> Vector2:
@@ -294,8 +307,8 @@ func _drop_treat(scene: PackedScene, at: Vector2) -> void:
 	$Pickups.add_child.call_deferred(treat)
 
 
-func _drop_gem(at: Vector2, value: int) -> void:
-	var gem := CATS_EYE.instantiate()
+func _drop_gem(scene: PackedScene, at: Vector2, value: int) -> void:
+	var gem := scene.instantiate()
 	gem.position = at
 	gem.value = value
 	gem.collected.connect(_on_gem_collected)
@@ -304,8 +317,10 @@ func _drop_gem(at: Vector2, value: int) -> void:
 
 func _on_enemy_defeated(enemy: Node2D) -> void:
 	var at := enemy.global_position
-	if randf() < enemy.gem_chance:
-		_drop_gem(at, enemy.gem_value)
+	if randf() < current_blue_gem_chance():
+		_drop_gem(BLUE_CATS_EYE, at, enemy.gem_value * BLUE_GEM_WORTH)
+	elif randf() < enemy.gem_chance:
+		_drop_gem(CATS_EYE, at, enemy.gem_value)
 	var beside := at + Vector2(14, 0) # beside the gem, if there is one
 	if randf() < enemy.golden_treat_chance:
 		_drop_treat(GOLDEN_TREAT, beside)

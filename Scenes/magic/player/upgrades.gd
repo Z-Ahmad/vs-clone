@@ -65,6 +65,11 @@ const ALL = {
 }
 
 
+## The picture for a weapon or upgrade. The tail matches the cat.
+static func icon(entry: Dictionary, cat: String) -> Texture2D:
+	return Cats.ALL[cat].tail if entry.icon == TAIL else entry.icon
+
+
 ## Picks up to "count" different upgrades. One is always a new weapon while
 ## there are any left to find.
 static func pick(levels: Dictionary, count: int) -> Array[String]:

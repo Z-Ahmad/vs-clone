@@ -211,6 +211,7 @@ func _swing_tail() -> void:
 
 func _whip(direction: Vector2, in_front := false) -> void:
 	var whip := _spawn("tail_whip", direction)
+	whip.get_node("Pivot/Sprite2D").texture = Cats.ALL[cat].tail
 	if in_front:
 		whip.scale.y *= -1
 	if level("knockback") > 0:

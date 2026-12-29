@@ -70,7 +70,7 @@ func _show_weapons(magic: Node2D) -> void:
 		weapons.add_child(row)
 
 		var icon := TextureRect.new()
-		icon.texture = Upgrades.WEAPONS[id].icon
+		icon.texture = Upgrades.icon(Upgrades.WEAPONS[id], magic.cat)
 		icon.custom_minimum_size = Vector2(32, 32)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -2,9 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://Scenes/magic/pickups/cat_treat.tscn" id="1"]
 [ext_resource type="Texture2D" path="res://Sprites/magic/golden_treat.png" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/magic/pickups/glint.tscn" id="3"]
 
 [node name="GoldenTreat" instance=ExtResource("1")]
 heal_amount = 33.0
 
 [node name="Sprite2D" parent="." index="0"]
 texture = ExtResource("2")
+
+[node name="Glint" parent="." index="2" instance=ExtResource("3")]
+position = Vector2(6, -4)

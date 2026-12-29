@@ -16,7 +16,7 @@ const DIGITS: Array[Texture2D] = [
 ]
 const SIZE = 0.5
 ## Gap between digits, in sprite pixels.
-const SPACING = 2.0
+const SPACING = 1.0
 const RISE = 16.0
 const DURATION = 0.6
 

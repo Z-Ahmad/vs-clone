@@ -33,7 +33,7 @@ func _make_card(id: String, owned: int) -> MenuCard:
 		tag = "New weapon"
 	elif upgrade.get("max", 1) > 1:
 		tag = "%d of %d" % [owned + 1, upgrade.max]
-	var icon: Texture2D = upgrade.icon if upgrade.icon else Cats.face(Cats.current)
+	var icon: Texture2D = Upgrades.icon(upgrade, Cats.current) if upgrade.icon else Cats.face(Cats.current)
 	var card := MenuCard.create(icon, 48, upgrade.name, tag, upgrade.text)
 	card.name = id
 	card.pressed.connect(_choose.bind(id))
