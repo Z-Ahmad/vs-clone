@@ -24,6 +24,8 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var damage_interval := 0.9
 ## Chance of dropping a cat treat when defeated, from 0 to 1.
 @export var treat_chance := 0.08
+## Chance of dropping a golden treat instead, which heals three hearts.
+@export var golden_treat_chance := 0.0
 ## Chance of dropping a cat's eye gem, and how much XP it is worth.
 @export var gem_chance := 0.6
 @export var gem_value := 1

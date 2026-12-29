@@ -59,6 +59,7 @@ var facing_left := false
 var is_dead := false
 var cat := ""
 var _invulnerable := 0.0
+var _beam: Laser
 ## Seconds until each bananarang can be thrown. INF while it is in the air.
 var _bananarang_timers: Array[float] = []
 var _bananarang_wait := 0.0
@@ -118,6 +119,8 @@ func _update_attacks(delta: float) -> void:
 		attack.timer -= delta
 		if not attack.unlocked or attack.timer > 0:
 			continue
+		if id == "laser" and is_instance_valid(_beam):
+			continue # one beam at a time
 		var direction := Vector2.ZERO
 		if id == "katana":
 			if not _enemy_in_front(attack.range):
@@ -179,6 +182,9 @@ func _attack(id: String, direction: Vector2) -> void:
 			var katana: Katana = _spawn(id, Vector2.LEFT if facing_left else Vector2.RIGHT)
 			katana.bleed_ticks += Upgrades.BLEED_STEP * level("katana_bleed")
 			add_child(katana)
+		"laser":
+			_beam = _spawn(id, direction)
+			add_child(_beam)
 		"hairball":
 			var count := 1 + level("more_hairballs")
 			for i in count:
@@ -217,6 +223,8 @@ func _spawn(id: String, direction: Vector2) -> MagicAttack:
 	attack.rotation = direction.angle()
 	attack.scale = Vector2.ONE * weapon_size()
 	attack.scale_damage(weapon_damage(id))
+	if attack is Laser:
+		attack.longer = Upgrades.BEAM_STEP * level("laser_length")
 	# Mirror instead of turning upside down when aiming left.
 	if direction.x < 0:
 		attack.scale.y *= -1
@@ -273,6 +281,8 @@ func describe_attack(id: String) -> String:
 		return "Half of their health every %ss" % MagicAttack.short_number(weapon_cooldown(id))
 	var attack: MagicAttack = attacks[id].scene.instantiate()
 	attack.scale_damage(weapon_damage(id))
+	if attack is Laser:
+		attack.longer = Upgrades.BEAM_STEP * level("laser_length")
 	var wording := "%s damage, %ss after a catch" if id == "bananarang" else "%s damage every %ss"
 	var text := wording % [attack.damage_text(), MagicAttack.short_number(weapon_cooldown(id))]
 	attack.free()

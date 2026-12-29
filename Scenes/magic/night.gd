@@ -3,6 +3,7 @@ extends Node2D
 ## XP, and runs the level-up and pause menus.
 
 const CAT_TREAT = preload("res://Scenes/magic/pickups/cat_treat.tscn")
+const GOLDEN_TREAT = preload("res://Scenes/magic/pickups/golden_treat.tscn")
 const CATS_EYE = preload("res://Scenes/magic/pickups/cats_eye.tscn")
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
@@ -286,8 +287,8 @@ func _open_pause_menu() -> void:
 	$HUD/PauseMenu.open(magic)
 
 
-func _drop_treat(at: Vector2) -> void:
-	var treat := CAT_TREAT.instantiate()
+func _drop_treat(scene: PackedScene, at: Vector2) -> void:
+	var treat := scene.instantiate()
 	treat.position = at
 	# Deferred because enemies die in the middle of a collision check.
 	$Pickups.add_child.call_deferred(treat)
@@ -305,8 +306,11 @@ func _on_enemy_defeated(enemy: Node2D) -> void:
 	var at := enemy.global_position
 	if randf() < enemy.gem_chance:
 		_drop_gem(at, enemy.gem_value)
-	if randf() < enemy.treat_chance:
-		_drop_treat(at + Vector2(14, 0)) # beside the gem, if there is one
+	var beside := at + Vector2(14, 0) # beside the gem, if there is one
+	if randf() < enemy.golden_treat_chance:
+		_drop_treat(GOLDEN_TREAT, beside)
+	elif randf() < enemy.treat_chance:
+		_drop_treat(CAT_TREAT, beside)
 	kills += 1
 	_update_kills()
 

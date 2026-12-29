@@ -19,6 +19,7 @@ damage = 10.0
 turns = true
 number_height = 27.0
 treat_chance = 0.2
+golden_treat_chance = 0.1
 gem_chance = 0.85
 gem_value = 3
 knockback_taken = 0.7

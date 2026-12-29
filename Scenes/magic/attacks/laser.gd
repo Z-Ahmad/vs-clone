@@ -1,41 +1,73 @@
+class_name Laser
 extends MagicAttack
-## A beam from the cat to past the edge of the screen. Does the same damage to
-## every enemy in the line.
+## A beam from the cat to past the edge of the screen. It starts and ends as a
+## harmless thin line. In between it burns every enemy in it, over and over.
 
-## The sheet has four pictures of a short piece of beam, thin to bright. Each
-## is stretched along the whole beam and stays for this many frames.
+## The sheet has four pictures of a short piece of beam, thin to bright, each
+## stretched along the whole beam. The beam grows through them, then shrinks
+## back to thin. STEP_FRAMES is how many frames each step stays.
 const SHEET = preload("res://Sprites/magic/laser.png")
-const PICTURE_FRAMES: Array[int] = [2, 2, 3, 7]
+const PICTURES: Array[int] = [0, 1, 2, 3, 2, 1, 0]
+const STEP_FRAMES: Array[int] = [4, 2, 3, 27, 2, 2, 3]
+const BRIGHTEST = 3
 const PICTURE_SIZE = 32.0
 ## Where the piece of beam is within each picture.
 const PIECE = Rect2(8, 13, 16, 5)
+## Frames between burns, counted for each enemy from when the beam first
+## touches it. "damage" is what each burn does.
+const BURN_EVERY = 12
 
+## Extra frames at its brightest, from upgrades.
+var longer := 0
 var _length := 0.0
-var _picture := 0
+var _step := 0
+var _burning := 0
+## The frame each enemy can be burned again.
+var _next_burn := {}
 
 
 func _ready() -> void:
-	super()
 	var zoom := get_viewport().get_camera_2d().zoom.x if get_viewport().get_camera_2d() else 1.0
 	_length = get_viewport_rect().size.length() / zoom / 2.0 + 20.0
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(_length, PIECE.size.y)
 	$CollisionShape2D.shape = shape
 	$CollisionShape2D.position.x = _length / 2.0
+	$CollisionShape2D.disabled = true
 
 
 func _physics_process(_delta: float) -> void:
 	frame += 1
-	if frame < PICTURE_FRAMES[_picture]:
-		return
-	frame = 0
-	_picture += 1
-	if _picture == PICTURE_FRAMES.size():
-		queue_free()
-	else:
+	if frame >= STEP_FRAMES[_step] + (longer if _step == BRIGHTEST else 0):
+		frame = 0
+		_step += 1
+		if _step == PICTURES.size():
+			queue_free()
+			return
+		$CollisionShape2D.set_deferred("disabled", PICTURES[_step] == 0)
 		queue_redraw()
+	if PICTURES[_step] == 0:
+		return
+	for body in get_overlapping_bodies():
+		if _burning >= _next_burn.get(body.get_instance_id(), 0):
+			_next_burn[body.get_instance_id()] = _burning + BURN_EVERY
+			_on_body_entered(body)
+	_burning += 1
+
+
+## How many times it burns an enemy that stays in the beam.
+func burns() -> int:
+	var frames := longer
+	for i in PICTURES.size():
+		if PICTURES[i] != 0:
+			frames += STEP_FRAMES[i]
+	return ceili(frames / float(BURN_EVERY))
+
+
+func damage_text() -> String:
+	return short_number(damage * burns())
 
 
 func _draw() -> void:
-	var piece := Rect2(PIECE.position + Vector2(_picture * PICTURE_SIZE, 0), PIECE.size)
+	var piece := Rect2(PIECE.position + Vector2(PICTURES[_step] * PICTURE_SIZE, 0), PIECE.size)
 	draw_texture_rect_region(SHEET, Rect2(0, -PIECE.size.y / 2.0, _length, PIECE.size.y), piece)

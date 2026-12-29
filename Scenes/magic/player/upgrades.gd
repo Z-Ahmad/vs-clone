@@ -13,6 +13,8 @@ const WEAPON_DAMAGE_STEP = 0.25
 ## Each Quick Catch makes bananarangs ready this much faster.
 const CATCH_STEP = 0.25
 const RECHARGE_STEP = 0.2
+## Extra frames (60 a second) from each Longer Beam.
+const BEAM_STEP = 12
 ## Extra bleeds from each Deep Cuts.
 const BLEED_STEP = 2
 
@@ -51,6 +53,7 @@ const ALL = {
 	"katana_bleed": {"name": "Deep Cuts", "text": "Katana bleeding lasts 1s longer", "icon": KATANA, "needs": "katana", "max": 3},
 	"laser_damage": {"name": "Brighter Laser", "text": "Laser Pointer does 25% more damage", "icon": LASER, "needs": "laser", "max": 4},
 	"laser_cooldown": {"name": "Fresh Batteries", "text": "Laser Pointer is ready 20% faster", "icon": LASER, "needs": "laser", "max": 3},
+	"laser_length": {"name": "Longer Beam", "text": "Laser Pointer burns for 0.2s longer", "icon": LASER, "needs": "laser", "max": 3},
 	"more_hairballs": {"name": "Extra Hairball", "text": "+1 hairball per shot", "icon": HAIRBALL, "needs": "hairball", "max": 3},
 	"ricochet": {"name": "Ricochet", "text": "Hairballs bounce to 1 more enemy", "icon": HAIRBALL, "needs": "hairball", "max": 3},
 	"projectile_speed": {"name": "Fast Hairballs", "text": "Hairballs fly 25% faster and farther", "icon": HAIRBALL, "needs": "hairball", "max": 3},
