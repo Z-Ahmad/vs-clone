@@ -249,6 +249,15 @@ func cooldown_scale() -> float:
 
 
 ## Seconds between attacks. For a bananarang, from catching it to throwing it.
+## How much of a weapon's cooldown is left, from 1 to 0. Bananarangs count from
+## the catch, and only the next one that is ready matters.
+func cooldown_left(id: String) -> float:
+	var seconds: float = attacks[id].timer
+	if id == "bananarang":
+		seconds = _bananarang_timers.min() if _bananarang_timers else 0.0
+	return clampf(seconds / weapon_cooldown(id), 0.0, 1.0)
+
+
 func weapon_cooldown(id: String) -> float:
 	var seconds: float = attacks[id].cooldown * cooldown_scale()
 	if id == "bananarang":

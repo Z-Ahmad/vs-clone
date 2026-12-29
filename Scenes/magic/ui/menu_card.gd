@@ -19,6 +19,7 @@ static func create(icon_texture: Texture2D, icon_size: float, title: String, tag
 	picture.custom_minimum_size = Vector2(icon_size, icon_size)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = icon_filter(icon_texture, icon_size)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(picture)
 
@@ -26,6 +27,13 @@ static func create(icon_texture: Texture2D, icon_size: float, title: String, tag
 	box.add_child(_label(tag, 10, Color(0.65, 0.95, 0.72)))
 	box.add_child(_label(description, 11, Color(0.82, 0.8, 0.9)))
 	return card
+
+
+## Art that has to shrink a lot looks jagged without smoothing.
+static func icon_filter(texture: Texture2D, size_shown: float) -> TextureFilter:
+	if texture.get_width() > size_shown * 2.0:
+		return TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return TEXTURE_FILTER_PARENT_NODE
 
 
 static func _label(words: String, font_size: int, color: Color) -> Label:

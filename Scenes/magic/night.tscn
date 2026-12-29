@@ -26,6 +26,8 @@
 [ext_resource type="Texture2D" path="res://Sprites/magic/katana.png" id="15"]
 [ext_resource type="Texture2D" path="res://Sprites/magic/laser_pointer.png" id="16"]
 [ext_resource type="Script" path="res://Scenes/magic/ui/fps_counter.gd" id="17"]
+[ext_resource type="AudioStream" path="res://Audio/magic/gem.wav" id="18"]
+[ext_resource type="AudioStream" path="res://Audio/magic/level_up.wav" id="19"]
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 bg_color = Color(0.1, 0.08, 0.16, 1)
@@ -110,6 +112,16 @@ visible = false
 z_index = 100
 script = ExtResource("12")
 
+[node name="GemSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18")
+volume_db = -6.0
+max_polyphony = 4
+
+[node name="LevelUpSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("19")
+volume_db = -2.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Joystick" type="Control" parent="HUD" node_paths=PackedStringArray("pause_button")]
@@ -172,8 +184,12 @@ layout_mode = 2
 texture = ExtResource("15")
 
 [node name="Laser" type="TextureRect" parent="HUD/Safe/Attacks"]
+texture_filter = 4
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture = ExtResource("16")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Time" type="Label" parent="HUD/Safe"]
 anchor_left = 0.5

@@ -72,7 +72,9 @@ func _show_weapons(magic: Node2D) -> void:
 		var icon := TextureRect.new()
 		icon.texture = Upgrades.WEAPONS[id].icon
 		icon.custom_minimum_size = Vector2(32, 32)
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = MenuCard.icon_filter(icon.texture, 32)
 		icon.size_flags_vertical = SIZE_SHRINK_BEGIN
 		icon.mouse_filter = MOUSE_FILTER_PASS
 		row.add_child(icon)

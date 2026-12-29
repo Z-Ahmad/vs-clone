@@ -68,6 +68,7 @@ var elapsed := 0.0
 var _spawn_timer := 0.5
 var _swarm_timer := 0.0
 var _can_restart := false
+var _dials := {}
 
 
 func _ready() -> void:
@@ -84,6 +85,7 @@ func _ready() -> void:
 	$HUD/Safe/Pause.pressed.connect(_open_pause_menu)
 	get_viewport().size_changed.connect(_fit_safe_area)
 	_fit_safe_area()
+	_add_cooldown_dials()
 	_choose_cat()
 
 
@@ -97,10 +99,27 @@ func _choose_cat() -> void:
 	get_tree().paused = false
 
 
+## In the order they were picked up.
 func _show_owned_weapons() -> void:
 	for id: String in icons:
-		icons[id].modulate.a = 1.0 if magic.level(id) > 0 else 0.2
-	$HUD/Safe/Attacks.move_child(icons[Cats.ALL[magic.cat].weapon], 0)
+		icons[id].visible = magic.level(id) > 0
+	var place := 0
+	for id: String in magic.levels:
+		if icons.has(id) and icons[id].visible:
+			$HUD/Safe/Attacks.move_child(icons[id], place)
+			place += 1
+
+
+func _add_cooldown_dials() -> void:
+	for id: String in icons:
+		_dials[id] = CooldownDial.new()
+		icons[id].add_child(_dials[id])
+		icons[id].hide()
+
+
+func _update_cooldown_dials() -> void:
+	for id: String in _dials:
+		_dials[id].left = magic.cooldown_left(id)
 
 
 ## Keeps the HUD clear of the notch and rounded corners on phones.
@@ -119,6 +138,7 @@ func _process(delta: float) -> void:
 	if magic.is_dead:
 		return
 	elapsed += delta
+	_update_cooldown_dials()
 	$HUD/Safe/Time.text = "%d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	_move_stragglers()
 	_spawn_timer -= delta
@@ -288,6 +308,7 @@ func xp_needed() -> int:
 
 
 func _on_gem_collected(value: int) -> void:
+	$GemSound.play()
 	xp += value
 	_try_level_up()
 
@@ -298,6 +319,7 @@ func _try_level_up() -> void:
 		return
 	xp -= xp_needed()
 	level += 1
+	$LevelUpSound.play()
 	_update_xp()
 	_pause()
 	$HUD/LevelUp.offer(level, Upgrades.pick(magic.levels, CHOICES), magic.levels)
