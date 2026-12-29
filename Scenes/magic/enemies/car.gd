@@ -26,4 +26,4 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 	elif _cooldown <= 0 and not magic.is_dead and hurtbox.overlaps_body(magic):
 		_cooldown = damage_interval
-		magic.take_damage(damage)
+		magic.take_damage(damage * damage_scale)

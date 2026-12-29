@@ -19,7 +19,7 @@ const SWARM_GAP = 26.0
 const CAR_ROOM = Vector2(52, 26)
 
 const CHOICES = 3
-const NAP_HEAL = 3.0
+const NAP_HEAL = 33.0
 ## Stops a finger that was steering from restarting the game by accident.
 const RESTART_DELAY = 0.6
 
@@ -40,6 +40,10 @@ const RESTART_DELAY = 0.6
 ## to max_speed_scale times as fast.
 @export var speed_growth := 0.1
 @export var max_speed_scale := 2.5
+## New enemies hurt this much more for each minute of the night, up to
+## max_damage_scale times as much.
+@export var damage_growth := 0.1
+@export var max_damage_scale := 2.0
 ## Enemies left this far beyond where new ones appear are moved to the other
 ## side of the screen, so they can't be outrun for good.
 @export var straggler_margin := 40.0
@@ -184,6 +188,10 @@ func enemy_speed_scale() -> float:
 	return minf(1.0 + speed_growth * elapsed / 60.0, max_speed_scale)
 
 
+func enemy_damage_scale() -> float:
+	return minf(1.0 + damage_growth * elapsed / 60.0, max_damage_scale)
+
+
 func _half_screen() -> Vector2:
 	return get_viewport_rect().size / camera.zoom / 2.0
 
@@ -220,6 +228,7 @@ func _spawn_enemy() -> void:
 func _add_enemy(enemy: NightTerror, at: Vector2) -> void:
 	enemy.position = at
 	enemy.get_node("healthbar").max_health *= enemy_health_scale()
+	enemy.damage_scale = enemy_damage_scale()
 	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
 	$Entities.add_child(enemy)
 

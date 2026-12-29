@@ -21,6 +21,10 @@
 [ext_resource type="AudioStream" path="res://Audio/magic/gem.wav" id="18"]
 [ext_resource type="AudioStream" path="res://Audio/magic/level_up.wav" id="19"]
 [ext_resource type="Script" path="res://Scenes/magic/ui/level_select.gd" id="20"]
+[ext_resource type="Shader" path="res://Scenes/magic/ui/hearts.gdshader" id="21"]
+
+[sub_resource type="ShaderMaterial" id="hearts"]
+shader = ExtResource("21")
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 bg_color = Color(0.1, 0.08, 0.16, 1)
@@ -145,6 +149,7 @@ offset_left = 8.0
 offset_top = 15.0
 offset_right = 248.0
 offset_bottom = 40.0
+material = SubResource("hearts")
 mouse_filter = 2
 script = ExtResource("11")
 

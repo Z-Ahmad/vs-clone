@@ -3,8 +3,8 @@ extends Area2D
 ## Flies straight at where Magic was when it was thrown, so she can dodge.
 
 @export var speed := 110.0
-## In hearts.
-@export var damage := 1.0
+## Health Magic loses when it hits her.
+@export var damage := 10.0
 ## Distance it flies before disappearing.
 @export var reach := 130.0
 

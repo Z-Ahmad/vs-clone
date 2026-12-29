@@ -16,8 +16,10 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var movement_speed := 38.0
 ## Raised over the night by the main scene.
 @export var speed_scale := 1.0
-## Hearts lost each time it touches Magic.
-@export var damage := 1.0
+## Health Magic loses each time it touches her.
+@export var damage := 5.0
+## Raised over the night by the main scene. Also applies to what it throws.
+@export var damage_scale := 1.0
 ## Touching Magic hurts at once, then again this often while still touching.
 @export var damage_interval := 0.9
 ## Chance of dropping a cat treat when defeated, from 0 to 1.
@@ -88,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	$Movement.movement_speed = 0.0 if touching or throwing else movement_speed * speed_scale
 	if touching and _cooldown <= 0:
 		_cooldown = damage_interval
-		magic.take_damage(damage)
+		magic.take_damage(damage * damage_scale)
 	if throwing:
 		_throw_timer -= delta
 		if _throw_timer <= 0:
@@ -106,9 +108,10 @@ func _can_throw() -> bool:
 
 
 func _throw() -> void:
-	var projectile := projectile_scene.instantiate() as Node2D
+	var projectile := projectile_scene.instantiate() as EnemyProjectile
 	projectile.position = global_position
 	projectile.rotation = global_position.direction_to(magic.global_position).angle()
+	projectile.damage *= damage_scale
 	get_tree().current_scene.add_child(projectile)
 
 
