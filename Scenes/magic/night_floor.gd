@@ -6,8 +6,6 @@ const TILE = 32.0
 ## Extra tiles beyond each edge of the screen.
 const MARGIN = 2
 
-@export var ground: Array[Texture2D]
-@export var sky: Array[Texture2D]
 ## Holes in the ground that show the night sky. Higher means fewer.
 @export_range(-1.0, 1.0) var sky_threshold := 0.42
 ## Lower makes the holes bigger and farther apart.
@@ -15,6 +13,8 @@ const MARGIN = 2
 
 @export var camera: Camera2D
 
+var _ground: Array = []
+var _sky: Array = []
 var _noise := FastNoiseLite.new()
 var _drawn := Rect2i()
 
@@ -23,6 +23,13 @@ func _ready() -> void:
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_noise.frequency = sky_frequency
+	show_level(Levels.current)
+
+
+func show_level(id: String) -> void:
+	_ground = Levels.ALL[id].ground
+	_sky = Levels.ALL[id].sky
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:
@@ -46,6 +53,7 @@ func _draw() -> void:
 
 
 func _tile_at(cell: Vector2i) -> Texture2D:
-	var tiles := sky if _noise.get_noise_2dv(cell) > sky_threshold else ground
+	var hole: bool = _sky and _noise.get_noise_2dv(cell) > sky_threshold
+	var tiles := _sky if hole else _ground
 	# The hash alone repeats in visible diagonals, so it only seeds the pick.
 	return tiles[rand_from_seed(hash(cell))[0] % tiles.size()]

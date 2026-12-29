@@ -86,16 +86,19 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_safe_area)
 	_fit_safe_area()
 	_add_cooldown_dials()
-	_choose_cat()
+	_choose_cat_and_level()
 
 
-## Every run starts by choosing a cat.
-func _choose_cat() -> void:
+## Every run starts by choosing a cat, then a level.
+func _choose_cat_and_level() -> void:
 	_pause()
 	$HUD/CatSelect.open()
-	var id: String = await $HUD/CatSelect.chosen
-	magic.become(id)
+	Cats.current = await $HUD/CatSelect.chosen
+	magic.become(Cats.current)
 	_show_owned_weapons()
+	$HUD/LevelSelect.open()
+	Levels.current = await $HUD/LevelSelect.chosen
+	$Floor.show_level(Levels.current)
 	get_tree().paused = false
 
 

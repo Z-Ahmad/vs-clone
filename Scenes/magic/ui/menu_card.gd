@@ -24,7 +24,8 @@ static func create(icon_texture: Texture2D, icon_size: float, title: String, tag
 	box.add_child(picture)
 
 	box.add_child(_label(title, 15, Color.WHITE))
-	box.add_child(_label(tag, 10, Color(0.65, 0.95, 0.72)))
+	if tag:
+		box.add_child(_label(tag, 10, Color(0.65, 0.95, 0.72)))
 	box.add_child(_label(description, 11, Color(0.82, 0.8, 0.9)))
 	return card
 
