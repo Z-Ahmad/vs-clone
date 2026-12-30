@@ -56,6 +56,7 @@ func _on_body_entered(body: Node2D) -> void:
 	_hit.append(body)
 	_distance_before += _origin.distance_to(body.global_position)
 	body.take_damage(damage_at(_distance_before))
+	_push(body, _direction)
 	var next := _next_target() if bounces > 0 else null
 	if next == null:
 		_spent = true

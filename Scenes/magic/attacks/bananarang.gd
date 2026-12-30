@@ -61,6 +61,8 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_hit.append(body)
 	body.take_damage(damage * _strength)
+	# Always away from the cat, even on the way back.
+	_push(body, thrower.global_position.direction_to(body.global_position))
 	_strength = maxf(_strength * damage_kept, lowest_damage)
 
 

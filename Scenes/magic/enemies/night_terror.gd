@@ -8,6 +8,8 @@ signal defeated
 
 ## How quickly knockback wears off.
 const KNOCKBACK_FADE = 8.0
+## A push slower than this is over.
+const KNOCKBACK_OVER = 10.0
 ## Seconds between bleeds.
 const BLEED_INTERVAL = 0.5
 
@@ -29,7 +31,8 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 ## Chance of dropping a cat's eye gem, and how much XP it is worth.
 @export var gem_chance := 0.6
 @export var gem_value := 1
-## 1 takes full knockback, 0 can't be moved.
+## 1 takes full knockback and slowing, 0 can't be moved or slowed. Lower for
+## bigger enemies.
 @export var knockback_taken := 1.0
 @export var animation_fps := 6.0
 ## Only needed when the sheet has several rows. 0 works it out from the sheet.
@@ -55,6 +58,10 @@ var is_dead := false
 var _cooldown := 0.0
 var _throw_timer := 0.6
 var _knockback := Vector2.ZERO
+## Can't walk or hurt until the push is over. Nudges don't do this.
+var _staggered := false
+var _slowed_by := 0.0
+var _slow_timer := 0.0
 var _animation_time := randf()
 var _bleed_damage := 0.0
 var _bleeds_left := 0
@@ -81,15 +88,17 @@ func _physics_process(delta: float) -> void:
 		return
 	if turns:
 		sprite.flip_h = magic.global_position.x < global_position.x
-	if _knockback.length() > 10.0:
+	_slow_timer -= delta
+	if _being_pushed():
 		global_position += _knockback * delta
 		_knockback *= exp(-KNOCKBACK_FADE * delta)
-		$Movement.movement_speed = 0.0
-		return
+		if _staggered:
+			$Movement.movement_speed = 0.0
+			return
 	var touching := hurtbox.overlaps_body(magic)
 	var throwing := _can_throw()
 	# Stop on contact so enemies crowd around Magic instead of covering her.
-	$Movement.movement_speed = 0.0 if touching or throwing else movement_speed * speed_scale
+	$Movement.movement_speed = 0.0 if touching or throwing else walking_speed()
 	if touching and _cooldown <= 0:
 		_cooldown = damage_interval
 		magic.take_damage(damage * damage_scale)
@@ -119,6 +128,28 @@ func _throw() -> void:
 
 func knock_back(push: Vector2) -> void:
 	_knockback = push * knockback_taken
+	_staggered = true
+
+
+## A tiny knock_back(). Waits for the last push to be over, so fast weapons
+## can't hold an enemy in place.
+func nudge(push: Vector2) -> void:
+	if not _being_pushed():
+		_knockback = push * knockback_taken
+		_staggered = false
+
+
+func _being_pushed() -> bool:
+	return _knockback.length() > KNOCKBACK_OVER
+
+
+func slow_down(amount: float, seconds: float) -> void:
+	_slowed_by = amount * knockback_taken
+	_slow_timer = seconds
+
+
+func walking_speed() -> float:
+	return movement_speed * speed_scale * (1.0 - _slowed_by if _slow_timer > 0 else 1.0)
 
 
 func current_health() -> float:

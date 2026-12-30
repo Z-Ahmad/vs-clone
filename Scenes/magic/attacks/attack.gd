@@ -6,6 +6,9 @@ extends Area2D
 @export var damage := 10.0
 ## How hard it pushes enemies away. 0 means not at all.
 @export var knockback := 0.0
+## A tiny push instead, for weapons that hit something solid. Unlike knockback
+## it doesn't stop enemies from walking or hurting.
+@export var nudge := 0.0
 
 var frame := 0
 
@@ -17,8 +20,16 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
-		if knockback > 0.0 and body.has_method("knock_back"):
-			body.knock_back(global_position.direction_to(body.global_position) * knockback)
+		_push(body, global_position.direction_to(body.global_position))
+
+
+func _push(body: Node2D, direction: Vector2) -> void:
+	if body is not NightTerror:
+		return
+	if knockback > 0.0:
+		body.knock_back(direction * knockback)
+	elif nudge > 0.0:
+		body.nudge(direction * nudge)
 
 
 func scale_damage(multiplier: float) -> void:

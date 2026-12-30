@@ -19,6 +19,11 @@ const BURN_EVERY = 12
 ## The sound loops for as long as the beam lasts, and gets this much quieter
 ## each frame while the beam shrinks away.
 const FADE_PER_FRAME = 3.0
+## Each burn slows the enemy for a bit longer than the wait for the next burn.
+const SLOW_SECONDS = 0.3
+
+## How much slower enemies walk while they burn. 0.3 is 30%.
+@export var slow := 0.3
 
 ## Extra frames at its brightest, from upgrades.
 var longer := 0
@@ -57,6 +62,8 @@ func _physics_process(_delta: float) -> void:
 		if _burning >= _next_burn.get(body.get_instance_id(), 0):
 			_next_burn[body.get_instance_id()] = _burning + BURN_EVERY
 			_on_body_entered(body)
+			if body is NightTerror:
+				body.slow_down(slow, SLOW_SECONDS)
 	_burning += 1
 
 
