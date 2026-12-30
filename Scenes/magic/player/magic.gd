@@ -38,8 +38,9 @@ const FRONT_ANGLE = 25.0
 @export var bananarang_gap := 0.25
 
 # "range" is how close a target must be before the attack fires. The tail whip
-# and fish breath have none: they never aim, and go off whenever they are ready.
-# The katana only counts enemies on the side the cat faces.
+# has none: it never aims, and swings whenever it is ready. The katana only
+# counts enemies on the side the cat faces. Fish breath is always on, so its
+# "cooldown" is how often it hurts the same enemy.
 # "timer" counts down the seconds until it can fire again. Bananarangs have a
 # timer each instead, and it only starts once that one has been caught.
 @onready var attacks := {
@@ -121,6 +122,8 @@ func _update_attacks(delta: float) -> void:
 	var target := _nearest_enemy()
 	for id: String in attacks:
 		var attack: Dictionary = attacks[id]
+		if id == "fish_breath":
+			continue # always on
 		if id == "bananarang":
 			_update_bananarangs(delta, target)
 			continue
@@ -187,8 +190,6 @@ func _attack(id: String, direction: Vector2) -> void:
 	match id:
 		"scratch":
 			_scratch(direction)
-		"fish_breath":
-			_breathe()
 		"tail_whip":
 			_swing_tail()
 		"katana":
@@ -228,17 +229,16 @@ func _scratch(direction: Vector2) -> void:
 			return
 
 
-## The cloud stays, so it is only made once and then kept up to date.
-func _breathe() -> void:
-	var updated: FishBreath = _spawn("fish_breath", Vector2.ZERO)
+## Fish breath has no cooldown. The cloud is made once, then every upgrade
+## brings its size, damage and speed up to date.
+func _update_breath() -> void:
 	if not is_instance_valid(_breath):
-		_breath = updated
+		_breath = fish_breath_scene.instantiate()
+		_breath.set_meta("damage", _breath.damage)
 		add_child(_breath)
-		return
-	_breath.scale = updated.scale
-	_breath.damage = updated.damage
-	updated.free()
-	_breath.pulse()
+	_breath.scale = Vector2.ONE * weapon_size()
+	_breath.damage = _breath.get_meta("damage") * weapon_damage("fish_breath")
+	_breath.hurt_every = weapon_cooldown("fish_breath")
 
 
 ## Her tail is behind her, so it first swings behind and low, with the
@@ -332,6 +332,8 @@ func describe_attack(id: String) -> String:
 	var wording := "%s damage, %ss after a catch" if id == "bananarang" else "%s damage every %ss"
 	if id == "scratch" and level("triple_scratch") > 0:
 		wording = "3 x " + wording
+	elif id == "fish_breath":
+		wording = "Always on, " + wording
 	var text := wording % [attack.damage_text(), MagicAttack.short_number(weapon_cooldown(id))]
 	attack.free()
 	return text
@@ -355,6 +357,8 @@ func take_upgrade(id: String) -> void:
 	levels[id] = level(id) + 1
 	if attacks.has(id):
 		attacks[id].unlocked = true
+	if level("fish_breath") > 0:
+		_update_breath()
 
 
 func take_damage(amount: float) -> void:
