@@ -39,8 +39,10 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @export var frame_count := 0
 ## How far above its middle the damage numbers appear.
 @export var number_height := 14.0
-## Mirrors the sprite to face Magic. The sheet must be drawn facing right.
+## Mirrors the sprite to face Magic.
 @export var turns := false
+## Which way the sheet is drawn. Only matters if it turns.
+@export var drawn_facing_left := false
 
 @export_group("Ranged attack")
 ## Leave empty for enemies that only hurt by touching.
@@ -87,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		$Movement.movement_speed = 0.0
 		return
 	if turns:
-		sprite.flip_h = magic.global_position.x < global_position.x
+		sprite.flip_h = (magic.global_position.x < global_position.x) != drawn_facing_left
 	_slow_timer -= delta
 	if _being_pushed():
 		global_position += _knockback * delta

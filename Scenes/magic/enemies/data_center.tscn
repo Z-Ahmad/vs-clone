@@ -17,7 +17,7 @@ script = ExtResource("1")
 movement_speed = 16.0
 damage = 10.0
 animation_fps = 8.0
-frame_count = 11
+frame_count = 9
 treat_chance = 0.35
 golden_treat_chance = 0.15
 gem_chance = 0.95
@@ -31,8 +31,9 @@ projectile_scene = ExtResource("5")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 4
-scale = Vector2(0.25, 0.25)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2")
+offset = Vector2(0, 9)
 hframes = 8
 vframes = 2
 

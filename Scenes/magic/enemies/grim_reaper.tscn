@@ -17,6 +17,7 @@ script = ExtResource("1")
 movement_speed = 32.0
 damage = 10.0
 turns = true
+drawn_facing_left = true
 number_height = 27.0
 treat_chance = 0.2
 golden_treat_chance = 0.1

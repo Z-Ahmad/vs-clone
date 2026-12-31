@@ -8,6 +8,10 @@ const CATS_EYE = preload("res://Scenes/magic/pickups/cats_eye.tscn")
 const BLUE_CATS_EYE = preload("res://Scenes/magic/pickups/blue_cats_eye.tscn")
 ## A blue gem is worth this many of the enemy's normal gems.
 const BLUE_GEM_WORTH = 4
+const GOLD_CATS_EYE = preload("res://Scenes/magic/pickups/gold_cats_eye.tscn")
+const GOLD_GEM_WORTH = 12
+## Gold gems drop this often compared to blue ones.
+const GOLD_GEM_SHARE = 0.5
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
 ## is how often a spawn is this enemy, and "limit" is how many can be alive.
@@ -328,7 +332,12 @@ func _drop_gem(scene: PackedScene, at: Vector2, value: int) -> void:
 
 func _on_enemy_defeated(enemy: Node2D) -> void:
 	var at := enemy.global_position
-	if randf() < current_blue_gem_chance():
+	var blue_chance := current_blue_gem_chance()
+	var gold_chance := blue_chance * GOLD_GEM_SHARE
+	var roll := randf()
+	if roll < gold_chance:
+		_drop_gem(GOLD_CATS_EYE, at, enemy.gem_value * GOLD_GEM_WORTH)
+	elif roll < gold_chance + blue_chance:
 		_drop_gem(BLUE_CATS_EYE, at, enemy.gem_value * BLUE_GEM_WORTH)
 	elif randf() < enemy.gem_chance:
 		_drop_gem(CATS_EYE, at, enemy.gem_value)
