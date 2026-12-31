@@ -23,6 +23,7 @@
 [ext_resource type="AudioStream" path="res://Audio/magic/level_up.wav" id="19"]
 [ext_resource type="Script" path="res://Scenes/magic/ui/level_select.gd" id="20"]
 [ext_resource type="Shader" path="res://Scenes/magic/ui/hearts.gdshader" id="21"]
+[ext_resource type="Script" path="res://Scenes/magic/floor_flowers.gd" id="flowers"]
 
 [sub_resource type="ShaderMaterial" id="hearts"]
 shader = ExtResource("21")
@@ -91,6 +92,9 @@ script = ExtResource("1")
 z_index = -10
 script = ExtResource("4")
 camera = NodePath("../Camera2D")
+
+[node name="Flowers" type="Node2D" parent="Floor"]
+script = ExtResource("flowers")
 
 [node name="Camera2D" parent="." instance=ExtResource("3")]
 zoom = Vector2(1.5, 1.5)
