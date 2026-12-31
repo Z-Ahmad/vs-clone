@@ -8,6 +8,10 @@ signal died
 ## Moving within this many degrees of straight up or down counts as walking
 ## forward instead of sideways.
 const FRONT_ANGLE = 25.0
+## Where the right hand is. The left one is mirrored.
+const HAND = Vector2(10.5, 4.5)
+## The laser pointer is held up this many degrees while it isn't firing.
+const POINTER_REST = 35.0
 
 @export var movement_speed := 85.0
 ## Short grace period after a hit so a crowd can't delete her instantly.
@@ -65,6 +69,7 @@ var is_dead := false
 var cat := ""
 var _invulnerable := 0.0
 var _beam: Laser
+var _beam_hand := Vector2.ZERO
 var _breath: FishBreath
 ## Seconds until each bananarang can be thrown. INF while it is in the air.
 var _bananarang_timers: Array[float] = []
@@ -96,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	_invulnerable -= delta
 	_move()
 	_update_attacks(delta)
+	_hold_pointer()
 
 
 func _move() -> void:
@@ -140,6 +146,12 @@ func _update_attacks(delta: float) -> void:
 			if target == null or not _in_range(id, target):
 				continue
 			direction = global_position.direction_to(target.global_position)
+			if id == "laser":
+				# Aim from the hand on that side, so the beam goes through the target.
+				_beam_hand = _hand(direction.x < 0)
+				var from_hand := target.global_position - global_position - _beam_hand
+				if from_hand.length() > 1.0:
+					direction = from_hand.normalized()
 		attack.timer = weapon_cooldown(id)
 		_attack(id, direction)
 
@@ -198,6 +210,7 @@ func _attack(id: String, direction: Vector2) -> void:
 			add_child(katana)
 		"laser":
 			_beam = _spawn(id, direction)
+			_beam.position = _beam_hand
 			add_child(_beam)
 		"hairball":
 			var count := 1 + level("more_hairballs")
@@ -273,6 +286,23 @@ func _spawn(id: String, direction: Vector2) -> MagicAttack:
 	if direction.x < 0:
 		attack.scale.y *= -1
 	return attack
+
+
+func _hand(left: bool) -> Vector2:
+	return HAND * Vector2(-1, 1) if left else HAND
+
+
+## Shows the laser pointer in the cat's hand, along the beam while it fires.
+func _hold_pointer() -> void:
+	$LaserPointer.visible = attacks.laser.unlocked
+	$LaserPointer.scale = Vector2.ONE * weapon_size()
+	if is_instance_valid(_beam):
+		$LaserPointer.position = _beam_hand
+		$LaserPointer.rotation = _beam.rotation
+	else:
+		var up := deg_to_rad(POINTER_REST)
+		$LaserPointer.position = _hand(facing_left)
+		$LaserPointer.rotation = up - PI if facing_left else -up
 
 
 func _nearest_enemy() -> Node2D:

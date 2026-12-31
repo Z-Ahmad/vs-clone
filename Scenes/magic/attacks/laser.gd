@@ -1,6 +1,6 @@
 class_name Laser
 extends MagicAttack
-## A beam from the cat to past the edge of the screen. It starts and ends as a
+## A beam from the pointer in the cat's hand to past the edge of the screen. It starts and ends as a
 ## harmless thin line. In between it burns every enemy in it, over and over.
 
 ## The sheet has four pictures of a short piece of beam, thin to bright, each
@@ -24,6 +24,10 @@ const SLOW_SECONDS = 0.3
 
 ## How much slower enemies walk while they burn. 0.3 is 30%.
 @export var slow := 0.3
+
+## The beam shows from the tip of the pointer, this far from the hand. It
+## already burns from the hand on, so enemies right at the cat aren't missed.
+const TIP = 9.0
 
 ## Extra frames at its brightest, from upgrades.
 var longer := 0
@@ -82,4 +86,4 @@ func damage_text() -> String:
 
 func _draw() -> void:
 	var piece := Rect2(PIECE.position + Vector2(PICTURES[_step] * PICTURE_SIZE, 0), PIECE.size)
-	draw_texture_rect_region(SHEET, Rect2(0, -PIECE.size.y / 2.0, _length, PIECE.size.y), piece)
+	draw_texture_rect_region(SHEET, Rect2(TIP, -PIECE.size.y / 2.0, _length - TIP, PIECE.size.y), piece)

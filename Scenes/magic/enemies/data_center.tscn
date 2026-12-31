@@ -18,6 +18,7 @@ movement_speed = 16.0
 damage = 10.0
 animation_fps = 8.0
 frame_count = 9
+turns = true
 treat_chance = 0.35
 golden_treat_chance = 0.15
 gem_chance = 0.95

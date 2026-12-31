@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" path="res://Audio/magic/scratch_triple.wav" id="snd_triple"]
 [ext_resource type="AudioStream" path="res://Audio/magic/bananarang.wav" id="snd_banana"]
 [ext_resource type="AudioStream" path="res://Audio/magic/heal.wav" id="heal"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/laser_handle.png" id="handle"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 6.0
@@ -35,6 +36,15 @@ position = Vector2(0, 3)
 sprite_frames = ExtResource("frames")
 animation = &"neutral"
 autoplay = "neutral"
+
+[node name="LaserPointer" type="Node2D" parent="."]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="LaserPointer"]
+position = Vector2(2.4, 0)
+rotation = 1.5707964
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("handle")
 
 [node name="healthbar" parent="." instance=ExtResource("hb")]
 visible = false
