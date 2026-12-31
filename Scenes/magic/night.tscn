@@ -24,6 +24,9 @@
 [ext_resource type="Script" path="res://Scenes/magic/ui/level_select.gd" id="20"]
 [ext_resource type="Shader" path="res://Scenes/magic/ui/hearts.gdshader" id="21"]
 [ext_resource type="Script" path="res://Scenes/magic/floor_flowers.gd" id="flowers"]
+[ext_resource type="FontFile" path="res://Fonts/RockSalt-Regular.ttf" id="header"]
+[ext_resource type="Script" path="res://Scenes/magic/ui/game_over.gd" id="gameover"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/cats_eye.png" id="gem_sheet"]
 
 [sub_resource type="ShaderMaterial" id="hearts"]
 shader = ExtResource("21")
@@ -78,7 +81,51 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.42, 0.37, 0.58, 1)
 
+[sub_resource type="StyleBoxFlat" id="panel_light"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.25, 0.22, 0.38, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.37, 0.58, 1)
+
+[sub_resource type="AtlasTexture" id="grabber"]
+atlas = ExtResource("gem_sheet")
+region = Rect2(8, 1, 16, 24)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.1, 0.08, 0.16, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="track_fill"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.3, 0.75, 0.45, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="Theme" id="menu"]
+HSlider/icons/grabber = SubResource("grabber")
+HSlider/icons/grabber_disabled = SubResource("grabber")
+HSlider/icons/grabber_highlight = SubResource("grabber")
+HSlider/styles/grabber_area = SubResource("track_fill")
+HSlider/styles/grabber_area_highlight = SubResource("track_fill")
+HSlider/styles/slider = SubResource("track")
 Button/styles/normal = SubResource("btn")
 Button/styles/disabled = SubResource("btn")
 Button/styles/hover = SubResource("btn_on")
@@ -97,7 +144,7 @@ camera = NodePath("../Camera2D")
 script = ExtResource("flowers")
 
 [node name="Camera2D" parent="." instance=ExtResource("3")]
-zoom = Vector2(1.5, 1.5)
+zoom = Vector2(1.2, 1.2)
 
 [node name="Pickups" type="Node2D" parent="."]
 
@@ -116,11 +163,13 @@ script = ExtResource("12")
 stream = ExtResource("18")
 volume_db = -6.0
 max_polyphony = 4
+bus = &"Effects"
 
 [node name="LevelUpSound" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("19")
 volume_db = -2.0
+bus = &"Effects"
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -258,16 +307,81 @@ visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.05, 0.03, 0.1, 0.8)
+theme = SubResource("menu")
+color = Color(0.05, 0.03, 0.1, 0.85)
+script = ExtResource("gameover")
 
-[node name="Label" type="Label" parent="HUD/GameOver"]
+[node name="Rows" type="VBoxContainer" parent="HUD/GameOver"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/GameOver/Rows"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("header")
+theme_override_font_sizes/font_size = 20
+text = "The nightmares won"
 horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Summary" type="Label" parent="HUD/GameOver/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="HUD/GameOver/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Run" type="PanelContainer" parent="HUD/GameOver/Rows/Columns"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("panel_light")
+
+[node name="Lists" type="VBoxContainer" parent="HUD/GameOver/Rows/Columns/Run"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Enemies" type="GridContainer" parent="HUD/GameOver/Rows/Columns/Run/Lists"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 0
+columns = 3
+
+[node name="Numbers" type="GridContainer" parent="HUD/GameOver/Rows/Columns/Run/Lists"]
+layout_mode = 2
+theme_override_constants/v_separation = -1
+columns = 2
+
+[node name="Weapons" type="PanelContainer" parent="HUD/GameOver/Rows/Columns"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("panel_light")
+
+[node name="List" type="GridContainer" parent="HUD/GameOver/Rows/Columns/Weapons"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 2
+columns = 5
+
+[node name="Buttons" type="HBoxContainer" parent="HUD/GameOver/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Again" type="Button" parent="HUD/GameOver/Rows/Buttons"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "Play again"
+
+[node name="Share" type="Button" parent="HUD/GameOver/Rows/Buttons"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "Share"
 
 [node name="LevelUp" type="ColorRect" parent="HUD"]
 process_mode = 3
@@ -286,10 +400,26 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -130.0
+offset_top = -152.0
 offset_right = 200.0
-offset_bottom = -98.0
+offset_bottom = -104.0
+theme_override_fonts/font = ExtResource("header")
 theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+horizontal_alignment = 1
+
+[node name="Growth" type="Label" parent="HUD/LevelUp"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 92.0
+offset_right = 200.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.65, 0.95, 0.72, 1)
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="HUD/LevelUp"]
@@ -322,10 +452,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -130.0
+offset_top = -152.0
 offset_right = 200.0
-offset_bottom = -98.0
+offset_bottom = -104.0
+theme_override_fonts/font = ExtResource("header")
 theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
 text = "Choose your cat"
 horizontal_alignment = 1
 
@@ -359,10 +491,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -130.0
+offset_top = -152.0
 offset_right = 200.0
-offset_bottom = -98.0
+offset_bottom = -104.0
+theme_override_fonts/font = ExtResource("header")
 theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
 text = "Choose a level"
 horizontal_alignment = 1
 
@@ -415,7 +549,8 @@ alignment = 1
 
 [node name="Title" type="Label" parent="HUD/PauseMenu/Columns/Buttons"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("header")
+theme_override_font_sizes/font_size = 20
 text = "Paused"
 horizontal_alignment = 1
 
@@ -424,20 +559,10 @@ custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 text = "Resume"
 
-[node name="Sound" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
+[node name="Options" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
-text = "Sound: on"
-
-[node name="Hitboxes" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
-custom_minimum_size = Vector2(140, 40)
-layout_mode = 2
-text = "Hitboxes: off"
-
-[node name="Fps" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
-custom_minimum_size = Vector2(140, 40)
-layout_mode = 2
-text = "FPS: off"
+text = "Options"
 
 [node name="Restart" type="Button" parent="HUD/PauseMenu/Columns/Buttons"]
 custom_minimum_size = Vector2(140, 40)
@@ -459,8 +584,120 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
+[node name="Options" type="CenterContainer" parent="HUD/PauseMenu"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="HUD/PauseMenu/Options"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="HUD/PauseMenu/Options/Rows"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("header")
+theme_override_font_sizes/font_size = 20
+text = "Options"
+horizontal_alignment = 1
+
+[node name="Master" type="HBoxContainer" parent="HUD/PauseMenu/Options/Rows"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="HUD/PauseMenu/Options/Rows/Master"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Overall"
+
+[node name="Slider" type="HSlider" parent="HUD/PauseMenu/Options/Rows/Master"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+value = 100.0
+
+[node name="Amount" type="Label" parent="HUD/PauseMenu/Options/Rows/Master"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Music" type="HBoxContainer" parent="HUD/PauseMenu/Options/Rows"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="HUD/PauseMenu/Options/Rows/Music"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="Slider" type="HSlider" parent="HUD/PauseMenu/Options/Rows/Music"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+value = 100.0
+
+[node name="Amount" type="Label" parent="HUD/PauseMenu/Options/Rows/Music"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Effects" type="HBoxContainer" parent="HUD/PauseMenu/Options/Rows"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="HUD/PauseMenu/Options/Rows/Effects"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Sound effects"
+
+[node name="Slider" type="HSlider" parent="HUD/PauseMenu/Options/Rows/Effects"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+value = 100.0
+
+[node name="Amount" type="Label" parent="HUD/PauseMenu/Options/Rows/Effects"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Toggles" type="HBoxContainer" parent="HUD/PauseMenu/Options/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Hitboxes" type="Button" parent="HUD/PauseMenu/Options/Rows/Toggles"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hitboxes: off"
+
+[node name="Fps" type="Button" parent="HUD/PauseMenu/Options/Rows/Toggles"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FPS: off"
+
+[node name="Back" type="Button" parent="HUD/PauseMenu/Options/Rows"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back"
+
+[node name="Preview" type="AudioStreamPlayer" parent="HUD/PauseMenu"]
+stream = ExtResource("18")
+volume_db = -6.0
+bus = &"Effects"
+
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("music")
 volume_db = -8.0
 autoplay = true
+bus = &"Music"

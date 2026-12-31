@@ -25,7 +25,7 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 ## Touching Magic hurts at once, then again this often while still touching.
 @export var damage_interval := 0.9
 ## Chance of dropping a cat treat when defeated, from 0 to 1.
-@export var treat_chance := 0.08
+@export var treat_chance := 0.03
 ## Chance of dropping a golden treat instead, which heals three hearts.
 @export var golden_treat_chance := 0.0
 ## Chance of dropping a cat's eye gem, and how much XP it is worth.
@@ -68,6 +68,7 @@ var _animation_time := randf()
 var _bleed_damage := 0.0
 var _bleeds_left := 0
 var _bleed_timer := 0.0
+var _bleed_weapon := ""
 
 
 func _ready() -> void:
@@ -160,7 +161,8 @@ func current_health() -> float:
 
 ## Hurts again every BLEED_INTERVAL. Getting cut again starts it over instead
 ## of adding a second one.
-func bleed(amount: float, times: int) -> void:
+func bleed(amount: float, times: int, weapon := "") -> void:
+	_bleed_weapon = weapon
 	if _bleeds_left == 0:
 		_bleed_timer = BLEED_INTERVAL
 	_bleed_damage = maxf(amount, _bleed_damage if _bleeds_left > 0 else 0.0)
@@ -174,12 +176,14 @@ func _update_bleeding(delta: float) -> void:
 	if _bleed_timer <= 0:
 		_bleed_timer += BLEED_INTERVAL
 		_bleeds_left -= 1
-		take_damage(_bleed_damage)
+		take_damage(_bleed_damage, _bleed_weapon)
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, weapon := "") -> void:
 	if is_dead:
 		return
+	if magic and weapon:
+		magic.stats.add(magic.stats.damage, weapon, minf(amount, current_health()))
 	flash.play()
 	DamageNumber.spawn(get_tree().current_scene, global_position + Vector2(0, -number_height), amount)
 	is_dead = $healthbar.take_damage(amount)

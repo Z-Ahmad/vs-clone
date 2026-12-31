@@ -28,8 +28,6 @@ const CAR_ROOM = Vector2(52, 26)
 
 const CHOICES = 3
 const NAP_HEAL = 33.0
-## Stops a finger that was steering from restarting the game by accident.
-const RESTART_DELAY = 0.6
 
 ## Enemies appear at least this far away, and always just off screen.
 @export var spawn_radius := 200.0
@@ -42,7 +40,7 @@ const RESTART_DELAY = 0.6
 @export var spawn_growth := 0.2
 ## New enemies also get this much more health every minute, on top of the last
 ## minute's, once the first health_growth_from seconds are over.
-@export var health_growth := 0.12
+@export var health_growth := 0.1
 @export var health_growth_from := 60.0
 ## Enemies also get faster by this much of their normal speed every minute, up
 ## to max_speed_scale times as fast.
@@ -85,11 +83,11 @@ var xp := 0
 var elapsed := 0.0
 var _spawn_timer := 0.5
 var _swarm_timer := 0.0
-var _can_restart := false
 var _dials := {}
 
 
 func _ready() -> void:
+	Settings.load_saved()
 	_swarm_timer = swarm_from
 	$HUD/Safe/Hearts.setup(magic.healthbar.current_health, magic.healthbar.max_health)
 	magic.health_changed.connect(_on_health_changed)
@@ -100,6 +98,7 @@ func _ready() -> void:
 	$HUD/LevelUp.chosen.connect(_on_upgrade_chosen)
 	$HUD/PauseMenu.resumed.connect(_resume)
 	$HUD/PauseMenu.restarted.connect(_restart)
+	$HUD/GameOver.restarted.connect(_restart)
 	$HUD/Safe/Pause.pressed.connect(_open_pause_menu)
 	get_viewport().size_changed.connect(_fit_safe_area)
 	_fit_safe_area()
@@ -170,6 +169,7 @@ func _process(delta: float) -> void:
 	if magic.is_dead:
 		return
 	elapsed += delta
+	magic.stats.time = elapsed
 	_update_cooldown_dials()
 	$HUD/Safe/Time.text = "%d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	_move_stragglers()
@@ -192,10 +192,6 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_open_pause_menu()
-		return
-	var tapped: bool = event is InputEventScreenTouch and event.pressed
-	if _can_restart and (tapped or event.is_action_pressed("ui_accept")):
-		_restart()
 
 
 ## Seconds between spawns at this point in the night.
@@ -347,11 +343,12 @@ func _on_enemy_defeated(enemy: Node2D) -> void:
 	elif randf() < enemy.treat_chance:
 		_drop_treat(CAT_TREAT, beside)
 	kills += 1
+	magic.stats.add(magic.stats.kills, enemy.scene_file_path.get_file().get_basename())
 	_update_kills()
 
 
 func _update_kills() -> void:
-	$HUD/Safe/Kills.text = "Terrors: %d" % kills
+	$HUD/Safe/Kills.text = "Nightmares: %d" % kills
 
 
 func xp_needed() -> int:
@@ -370,6 +367,7 @@ func _try_level_up() -> void:
 		return
 	xp -= xp_needed()
 	level += 1
+	magic.run_level = level
 	$LevelUpSound.play()
 	_update_xp()
 	_pause()
@@ -397,8 +395,8 @@ func _on_health_changed(current: float, _maximum: float) -> void:
 
 
 func _on_magic_died() -> void:
-	var prompt := "Tap" if DisplayServer.is_touchscreen_available() else "Press Space or Enter"
-	$HUD/GameOver/Label.text = "The night terrors won...\n\nYou lasted %s and beat %d terrors\n\n%s to try again" % [$HUD/Safe/Time.text, kills, prompt]
-	$HUD/GameOver.show()
-	await get_tree().create_timer(RESTART_DELAY).timeout
-	_can_restart = true
+	$HUD/Joystick.release()
+	$HUD/Joystick.set_process_input(false)
+	$HUD/Safe.hide()
+	$HUD/XP.hide()
+	$HUD/GameOver.open(magic.stats, magic.cat, Levels.current, level)

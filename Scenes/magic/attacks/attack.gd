@@ -9,6 +9,11 @@ extends Area2D
 ## A tiny push instead, for weapons that hit something solid. Unlike knockback
 ## it doesn't stop enemies from walking or hurting.
 @export var nudge := 0.0
+## Whether it destroys what enemies throw.
+@export var breaks_projectiles := true
+
+## Which weapon this belongs to, such as "scratch". Set by the cat.
+var weapon := ""
 
 var frame := 0
 
@@ -19,7 +24,7 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.has_method("take_damage"):
-		body.take_damage(damage)
+		body.take_damage(damage, weapon)
 		_push(body, global_position.direction_to(body.global_position))
 
 

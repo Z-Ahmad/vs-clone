@@ -64,6 +64,13 @@ const POINTER_REST = 35.0
 ## Upgrades taken so far and how many times, such as {"bigger": 2}.
 ## The starting weapon counts, so its own upgrades can be offered.
 var levels := {}
+## Set by the main scene. Makes the cat's own stat better.
+var run_level := 1:
+	set(value):
+		run_level = value
+		if level("fish_breath") > 0:
+			_update_breath()
+var stats := RunStats.new()
 var facing_left := false
 var is_dead := false
 var cat := ""
@@ -87,6 +94,8 @@ func become(id: String) -> void:
 	animated_sprite.sprite_frames = Cats.ALL[id].frames
 	animated_sprite.play("neutral")
 	levels = {}
+	run_level = 1
+	stats = RunStats.new()
 	for attack: Dictionary in attacks.values():
 		attack.unlocked = false
 	if is_instance_valid(_breath):
@@ -177,6 +186,7 @@ func _update_bananarangs(delta: float, target: Node2D) -> void:
 			banana.caught.connect(_on_bananarang_caught.bind(i))
 			get_tree().current_scene.add_child(banana)
 			$BananarangSound.play()
+			stats.add(stats.uses, "bananarang")
 			return
 
 
@@ -199,6 +209,8 @@ func _in_range(id: String, target: Node2D) -> bool:
 
 
 func _attack(id: String, direction: Vector2) -> void:
+	if id != "hairball" and id != "tail_whip":
+		stats.add(stats.uses, id)
 	match id:
 		"scratch":
 			_scratch(direction)
@@ -214,6 +226,7 @@ func _attack(id: String, direction: Vector2) -> void:
 			add_child(_beam)
 		"hairball":
 			var count := 1 + level("more_hairballs")
+			stats.add(stats.uses, id, count)
 			for i in count:
 				var turn := deg_to_rad(hairball_spread) * (i - (count - 1) / 2.0)
 				var ball: Hairball = _spawn(id, direction.rotated(turn))
@@ -248,6 +261,7 @@ func _update_breath() -> void:
 	if not is_instance_valid(_breath):
 		_breath = fish_breath_scene.instantiate()
 		_breath.set_meta("damage", _breath.damage)
+		_breath.weapon = "fish_breath"
 		add_child(_breath)
 	_breath.scale = Vector2.ONE * weapon_size()
 	_breath.damage = _breath.get_meta("damage") * weapon_damage("fish_breath")
@@ -267,6 +281,7 @@ func _swing_tail() -> void:
 
 func _whip(direction: Vector2, in_front := false) -> void:
 	var whip := _spawn("tail_whip", direction)
+	stats.add(stats.uses, "tail_whip")
 	whip.get_node("Pivot/Sprite2D").texture = Cats.ALL[cat].tail
 	if in_front:
 		whip.scale.y *= -1
@@ -277,6 +292,7 @@ func _whip(direction: Vector2, in_front := false) -> void:
 
 func _spawn(id: String, direction: Vector2) -> MagicAttack:
 	var attack: MagicAttack = attacks[id].scene.instantiate()
+	attack.weapon = id
 	attack.rotation = direction.angle()
 	attack.scale = Vector2.ONE * weapon_size()
 	attack.scale_damage(weapon_damage(id))
@@ -322,12 +338,20 @@ func level(id: String) -> int:
 	return levels.get(id, 0)
 
 
+## How much better this cat's own stat has become. 1 for the other stats.
+func growth(stat: String) -> float:
+	var kind: Dictionary = Cats.ALL.get(cat, {})
+	if kind.get("grows", "") != stat:
+		return 1.0
+	return 1.0 + minf(kind.step * (run_level - 1), kind.most)
+
+
 func move_scale() -> float:
-	return 1.0 + Upgrades.MOVE_STEP * level("move_speed")
+	return (1.0 + Upgrades.MOVE_STEP * level("move_speed")) * growth("speed")
 
 
 func cooldown_scale() -> float:
-	return 1.0 / (1.0 + Upgrades.ATTACK_SPEED_STEP * level("attack_speed"))
+	return 1.0 / ((1.0 + Upgrades.ATTACK_SPEED_STEP * level("attack_speed")) * growth("cooldown"))
 
 
 ## How much of a weapon's cooldown is left, from 1 to 0. Bananarangs count from
@@ -371,7 +395,7 @@ func describe_attack(id: String) -> String:
 
 ## Damage of every weapon compared to normal.
 func overall_damage() -> float:
-	return damage_multiplier * (1.0 + Upgrades.MILK_STEP * level("milk"))
+	return damage_multiplier * (1.0 + Upgrades.MILK_STEP * level("milk")) * growth("damage")
 
 
 ## Damage of one weapon compared to normal, its own upgrades included.
@@ -387,6 +411,7 @@ func take_upgrade(id: String) -> void:
 	levels[id] = level(id) + 1
 	if attacks.has(id):
 		attacks[id].unlocked = true
+		stats.owned_since.get_or_add(id, stats.time)
 	if level("fish_breath") > 0:
 		_update_breath()
 
@@ -397,6 +422,7 @@ func take_damage(amount: float) -> void:
 	_invulnerable = invulnerable_time
 	$HurtSound.play()
 	flash.play()
+	stats.damage_taken += minf(amount, healthbar.current_health)
 	is_dead = healthbar.take_damage(amount)
 	health_changed.emit(healthbar.current_health, healthbar.max_health)
 	if is_dead:
@@ -408,6 +434,7 @@ func take_damage(amount: float) -> void:
 func heal(amount: float) -> bool:
 	if is_dead or healthbar.current_health >= healthbar.max_health:
 		return false
+	stats.healed += minf(amount, healthbar.max_health - healthbar.current_health)
 	healthbar.heal(amount)
 	$HealSound.play()
 	health_changed.emit(healthbar.current_health, healthbar.max_health)

@@ -10,6 +10,7 @@ const NAP = {"name": "Cat Nap", "text": "Heal 3 hearts", "icon": null}
 
 func offer(level: int, ids: Array[String], levels: Dictionary) -> void:
 	$Title.text = "Level %d! Choose one" % level
+	$Growth.text = Cats.growth_text(Cats.current, level)
 	for card in $Cards.get_children():
 		$Cards.remove_child(card)
 		card.queue_free()

@@ -48,8 +48,8 @@ func _draw() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is NightTerror:
-		body.take_damage(body.current_health() / 2.0)
-		body.bleed(bleed_damage, bleed_ticks)
+		body.take_damage(body.current_health() / 2.0, weapon)
+		body.bleed(bleed_damage, bleed_ticks, weapon)
 
 
 func scale_damage(multiplier: float) -> void:

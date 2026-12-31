@@ -60,24 +60,29 @@ process_mode = 3
 stream = ExtResource("hurt")
 volume_db = 4.0
 max_polyphony = 3
+bus = &"Effects"
 
 [node name="HealSound" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("heal")
 volume_db = 2.0
 max_polyphony = 2
+bus = &"Effects"
 
 [node name="ScratchSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("snd_scratch")
 volume_db = -9.0
 max_polyphony = 2
+bus = &"Effects"
 
 [node name="TripleScratchSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("snd_triple")
 volume_db = -9.0
 max_polyphony = 2
+bus = &"Effects"
 
 [node name="BananarangSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("snd_banana")
 volume_db = 3.0
 max_polyphony = 3
+bus = &"Effects"

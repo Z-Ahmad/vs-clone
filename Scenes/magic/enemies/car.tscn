@@ -16,7 +16,7 @@ movement_speed = 170.0
 damage = 10.0
 animation_fps = 14.0
 frame_count = 4
-treat_chance = 0.03
+treat_chance = 0.012
 gem_chance = 0.35
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

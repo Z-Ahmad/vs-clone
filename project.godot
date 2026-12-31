@@ -14,7 +14,7 @@ warnings/snap/snap_2d_vertices_to_pixel=false
 
 [application]
 
-config/name="Magic Fights Night Terrors"
+config/name="Magic Fights Nightmares"
 config/name.ios="MFN"
 run/main_scene="res://Scenes/magic/night.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
@@ -36,6 +36,10 @@ window/handheld/orientation=4
 
 enemy="group for enemies"
 attack=""
+
+[gui]
+
+theme/custom_font="res://Fonts/Voltaire-Regular.ttf"
 
 [input]
 

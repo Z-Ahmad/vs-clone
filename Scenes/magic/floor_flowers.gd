@@ -12,6 +12,8 @@ const MIDDLE = Vector2(26, 35)
 ## Flowers are up to this far from the middle of their tile.
 @export var spread := 3
 @export var animation_fps := 4.0
+## Each picture shows for this many frames in a row, for a slower sway.
+@export var repeat := 2
 @export var size := 0.8
 
 var sheet: Texture2D
@@ -25,8 +27,8 @@ func _process(delta: float) -> void:
 	if sheet == null:
 		return
 	_age += delta
-	if int(_age * animation_fps) != _step:
-		_step = int(_age * animation_fps)
+	if int(_age * animation_fps / repeat) != _step:
+		_step = int(_age * animation_fps / repeat)
 		queue_redraw()
 
 

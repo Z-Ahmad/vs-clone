@@ -1,13 +1,13 @@
 extends ColorRect
 ## Pause menu. Magic's stats on the left, her weapons and their upgrades on
-## the right.
+## the right, and an options page.
 
 signal resumed
 signal restarted
 
 const GOOD = Color(0.65, 0.95, 0.72)
 const PLAIN = Color(0.82, 0.8, 0.9)
-const FONT_SIZE = 12
+const FONT_SIZE = 14
 ## The weapon list scrolls once it is taller than this.
 const MAX_LIST_HEIGHT = 310.0
 
@@ -18,24 +18,35 @@ const MAX_LIST_HEIGHT = 310.0
 func _ready() -> void:
 	$Columns/Buttons/Resume.pressed.connect(resumed.emit)
 	$Columns/Buttons/Restart.pressed.connect(restarted.emit)
-	$Columns/Buttons/Sound.pressed.connect(_toggle_sound)
-	$Columns/Buttons/Hitboxes.pressed.connect(_toggle_hitboxes)
-	$Columns/Buttons/Fps.pressed.connect(_toggle_fps)
+	$Columns/Buttons/Options.pressed.connect(_show_options.bind(true))
+	$Options/Rows/Back.pressed.connect(_show_options.bind(false))
+	for bus: String in Settings.volumes:
+		var slider := _volume_slider(bus)
+		slider.value_changed.connect(_on_volume_changed.bind(bus))
+		slider.drag_ended.connect(_on_volume_drag_ended.bind(bus))
+	$Options/Rows/Toggles/Hitboxes.pressed.connect(_toggle_hitboxes)
+	$Options/Rows/Toggles/Fps.pressed.connect(_toggle_fps)
 
 
 ## The game itself ignores keys while paused, so Escape is handled here.
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		resumed.emit()
+		if $Options.visible:
+			_show_options(false)
+		else:
+			resumed.emit()
 
 
 func open(magic: Node2D) -> void:
 	_show_stats(magic)
 	_show_weapons(magic)
-	_update_sound()
+	for bus: String in Settings.volumes:
+		_volume_slider(bus).set_value_no_signal(Settings.volumes[bus] * 100.0)
+		_update_volume(bus)
 	_update_hitboxes()
 	_update_fps()
+	_show_options(false)
 	show()
 	if not DisplayServer.is_touchscreen_available():
 		$Columns/Buttons/Resume.grab_focus()
@@ -112,9 +123,31 @@ func _clear(container: Container) -> void:
 		child.queue_free()
 
 
-func _toggle_sound() -> void:
-	AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
-	_update_sound()
+func _show_options(showing: bool) -> void:
+	$Options.visible = showing
+	$Columns.visible = not showing
+	if not DisplayServer.is_touchscreen_available():
+		($Options/Rows/Back if showing else $Columns/Buttons/Resume).grab_focus()
+
+
+func _volume_slider(bus: String) -> HSlider:
+	return get_node("Options/Rows/%s/Slider" % bus)
+
+
+func _on_volume_changed(value: float, bus: String) -> void:
+	Settings.set_volume(bus, value / 100.0)
+	_update_volume(bus)
+
+
+## Nothing else makes a sound while paused, so this lets you hear the effects.
+func _on_volume_drag_ended(_changed: bool, bus: String) -> void:
+	Settings.save()
+	if bus == "Effects":
+		$Preview.play()
+
+
+func _update_volume(bus: String) -> void:
+	get_node("Options/Rows/%s/Amount" % bus).text = "%d%%" % roundi(Settings.volumes[bus] * 100.0)
 
 
 func _toggle_fps() -> void:
@@ -123,7 +156,7 @@ func _toggle_fps() -> void:
 
 
 func _update_fps() -> void:
-	$Columns/Buttons/Fps.text = "FPS: on" if FpsCounter.showing else "FPS: off"
+	$Options/Rows/Toggles/Fps.text = "FPS: on" if FpsCounter.showing else "FPS: off"
 
 
 func _toggle_hitboxes() -> void:
@@ -132,8 +165,4 @@ func _toggle_hitboxes() -> void:
 
 
 func _update_hitboxes() -> void:
-	$Columns/Buttons/Hitboxes.text = "Hitboxes: on" if Hitboxes.showing else "Hitboxes: off"
-
-
-func _update_sound() -> void:
-	$Columns/Buttons/Sound.text = "Sound: off" if AudioServer.is_bus_mute(0) else "Sound: on"
+	$Options/Rows/Toggles/Hitboxes.text = "Hitboxes: on" if Hitboxes.showing else "Hitboxes: off"
