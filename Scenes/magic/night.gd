@@ -18,7 +18,7 @@ const CLOCK = preload("res://Scenes/magic/enemies/clock.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
 ## is how often a spawn is this enemy, and "limit" is how many can be alive.
 const SPECIALS = [
-	{"scene": preload("res://Scenes/magic/enemies/clown.tscn"), "from": 180.0, "chance": 0.03, "limit": 2},
+	{"scene": preload("res://Scenes/magic/enemies/clown.tscn"), "from": 120.0, "chance": 0.03, "limit": 2},
 	{"scene": preload("res://Scenes/magic/enemies/data_center.tscn"), "from": 90.0, "chance": 0.08, "limit": 2},
 	{"scene": preload("res://Scenes/magic/enemies/grim_reaper.tscn"), "from": 40.0, "chance": 0.15, "limit": 4},
 ]
@@ -70,7 +70,7 @@ const NAP_HEAL = 33.0
 @export var straggler_margin := 40.0
 ## One clock at a time, starting this many seconds into the night, and the next
 ## one this long after the last is gone.
-@export var clock_from := 75.0
+@export var clock_from := 180.0
 @export var clock_interval := 30.0
 ## Swarms of cars speed across the screen from one side, starting this many
 ## seconds into the night and then this often.
@@ -362,7 +362,7 @@ func _on_enemy_defeated(enemy: Node2D) -> void:
 		_drop_gem(GOLD_CATS_EYE, at, enemy.gem_value * GOLD_GEM_WORTH)
 	elif roll < gold_chance + blue_chance:
 		_drop_gem(BLUE_CATS_EYE, at, enemy.gem_value * BLUE_GEM_WORTH)
-	elif randf() < enemy.gem_chance:
+	elif kills == 0 or randf() < enemy.gem_chance: # the first one always drops a gem
 		_drop_gem(CATS_EYE, at, enemy.gem_value)
 	var beside := at + Vector2(14, 0) # beside the gem, if there is one
 	if randf() < enemy.golden_treat_chance:

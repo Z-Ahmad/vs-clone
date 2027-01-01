@@ -12,6 +12,8 @@ const FRONT_ANGLE = 25.0
 const HAND = Vector2(10.5, 4.5)
 ## The laser pointer is held up this many degrees while it isn't firing.
 const POINTER_REST = 35.0
+## How quickly a push wears off.
+const KNOCKBACK_FADE = 8.0
 
 @export var movement_speed := 85.0
 ## Short grace period after a hit so a crowd can't delete her instantly.
@@ -77,6 +79,7 @@ var facing_left := false
 var is_dead := false
 var cat := ""
 var _invulnerable := 0.0
+var _knockback := Vector2.ZERO
 var _beam: Laser
 var _beam_hand := Vector2.ZERO
 var _breath: FishBreath
@@ -110,14 +113,15 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	_invulnerable -= delta
-	_move()
+	_move(delta)
 	_update_attacks(delta)
 	_hold_pointer()
 
 
-func _move() -> void:
+func _move(delta: float) -> void:
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	velocity = direction * movement_speed * move_scale()
+	velocity = direction * movement_speed * move_scale() + _knockback
+	_knockback *= exp(-KNOCKBACK_FADE * delta)
 	var walking_front := absf(direction.x) <= absf(direction.y) * tan(deg_to_rad(FRONT_ANGLE))
 	if not walking_front:
 		facing_left = direction.x < 0
@@ -444,6 +448,11 @@ func leave_with(health: float) -> void:
 	_invulnerable = 0.0
 	take_damage(healthbar.current_health - health)
 	_invulnerable = big_hit_invulnerable_time
+
+
+## Pushes her away. She can still walk while it wears off.
+func knock_back(push: Vector2) -> void:
+	_knockback = push
 
 
 ## Returns false when there is nothing to heal, so the pickup can stay.

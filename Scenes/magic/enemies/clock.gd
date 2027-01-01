@@ -11,6 +11,8 @@ const EFFECTS = [
 
 ## What Magic has left after the explosion.
 @export var health_left := 1.0
+## How hard the explosion pushes her away.
+@export var push := 240.0
 
 
 func _touch() -> void:
@@ -21,4 +23,5 @@ func _touch() -> void:
 		effect.position = global_position
 		get_tree().current_scene.add_child(effect)
 	magic.leave_with(health_left)
+	magic.knock_back(global_position.direction_to(magic.global_position) * push)
 	queue_free()
