@@ -49,8 +49,7 @@ func _show_enemies(stats: RunStats) -> void:
 		picture.atlas = enemy.sheet
 		picture.region = enemy.area
 		_enemies.add_child(_icon(picture))
-		_enemies.add_child(_label(enemy.name, PLAIN, true))
-		_enemies.add_child(_number(str(int(stats.kills.get(id, 0)))))
+		_enemies.add_child(_label(str(int(stats.kills.get(id, 0))), Color.WHITE, true))
 
 
 func _show_numbers(stats: RunStats) -> void:

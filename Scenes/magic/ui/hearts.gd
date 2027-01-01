@@ -11,7 +11,7 @@ const COLUMNS = 8
 ## Frame of the break sheet with the most cracks before the heart falls apart.
 const MOST_CRACKED = 6
 const BREAK_FRAMES = 16
-const GROW_FRAMES = 16
+const GROW_FRAMES = 14
 ## Pixels up, for each step of the idle bob.
 const BOB = [0, 1, 2, 3, 2, 1, 0, 0]
 ## Empty space around the heart inside its frame.

@@ -5,9 +5,12 @@ extends RefCounted
 ## By the name of the enemy's scene. "area" is the picture in its sheet.
 const ENEMIES = {
 	"tooth": {"name": "Teeth", "emoji": "🦷", "sheet": preload("res://Sprites/magic/tooth.png"), "area": Rect2(0, 0, 32, 32)},
+	"spider": {"name": "Spiders", "emoji": "🕷️", "sheet": preload("res://Sprites/magic/spider.png"), "area": Rect2(3, 8, 90, 56)},
 	"grim_reaper": {"name": "Grim Reapers", "emoji": "💀", "sheet": preload("res://Sprites/magic/grim_reaper.png"), "area": Rect2(0, 2, 58, 58)},
 	"data_center": {"name": "Data Centers", "emoji": "🖥️", "sheet": preload("res://Sprites/magic/data_center.png"), "area": Rect2(14, 4, 108, 108)},
 	"car": {"name": "Cars", "emoji": "🚗", "sheet": preload("res://Sprites/magic/car.png"), "area": Rect2(0, 0, 64, 32)},
+	"clock": {"name": "Clocks", "emoji": "⏰", "sheet": preload("res://Sprites/magic/clock.png"), "area": Rect2(8, 4, 112, 116)},
+	"clown": {"name": "Clowns", "emoji": "🤡", "sheet": preload("res://Sprites/magic/clown.png"), "area": Rect2(6, 12, 116, 116)},
 }
 ## "used" finishes a sentence that starts with a number.
 const WEAPONS = {

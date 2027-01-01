@@ -13,9 +13,14 @@ const KNOCKBACK_OVER = 10.0
 ## Seconds between bleeds.
 const BLEED_INTERVAL = 0.5
 
+## The radius of a tooth, which the ranges of weapons are meant for.
+const USUAL_RADIUS = 10.0
+
 const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 
 @export var movement_speed := 38.0
+## Turn off for enemies that keep the same speed all night.
+@export var gets_faster := true
 ## Raised over the night by the main scene.
 @export var speed_scale := 1.0
 ## Health Magic loses each time it touches her.
@@ -55,6 +60,10 @@ const POOF = preload("res://Scenes/enemies/effects/death-poof.tscn")
 @onready var hurtbox: Area2D = $Hurtbox
 @onready var flash := HitFlash.new($Sprite2D, Color.RED)
 @onready var magic: Node2D = get_tree().get_first_node_in_group("player")
+
+## Weapons can reach bigger enemies from this much farther away, since their
+## middle is farther from their edge.
+@onready var extra_reach := maxf($CollisionShape2D.shape.get_rect().size.y / 2.0 - USUAL_RADIUS, 0.0)
 
 var is_dead := false
 var _cooldown := 0.0
@@ -104,12 +113,16 @@ func _physics_process(delta: float) -> void:
 	$Movement.movement_speed = 0.0 if touching or throwing else walking_speed()
 	if touching and _cooldown <= 0:
 		_cooldown = damage_interval
-		magic.take_damage(damage * damage_scale)
+		_touch()
 	if throwing:
 		_throw_timer -= delta
 		if _throw_timer <= 0:
 			_throw_timer = throw_interval
 			_throw()
+
+
+func _touch() -> void:
+	magic.take_damage(damage * damage_scale)
 
 
 func _can_throw() -> bool:
@@ -152,7 +165,8 @@ func slow_down(amount: float, seconds: float) -> void:
 
 
 func walking_speed() -> float:
-	return movement_speed * speed_scale * (1.0 - _slowed_by if _slow_timer > 0 else 1.0)
+	var speed := movement_speed * (speed_scale if gets_faster else 1.0)
+	return speed * (1.0 - _slowed_by) if _slow_timer > 0 else speed
 
 
 func current_health() -> float:

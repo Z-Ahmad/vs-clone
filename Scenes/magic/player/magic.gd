@@ -16,6 +16,8 @@ const POINTER_REST = 35.0
 @export var movement_speed := 85.0
 ## Short grace period after a hit so a crowd can't delete her instantly.
 @export var invulnerable_time := 0.4
+## The same, after a hit that takes nearly everything.
+@export var big_hit_invulnerable_time := 1.0
 ## All weapon damage is multiplied by this.
 @export var damage_multiplier := 1.0
 ## Shown in the pause menu, but nothing uses it yet.
@@ -197,7 +199,7 @@ func _on_bananarang_caught(index: int) -> void:
 func _enemy_in_front(reach: float) -> bool:
 	for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
 		var offset := enemy.global_position - global_position
-		if offset.length() <= reach and (offset.x < 0) == facing_left:
+		if offset.length() - enemy.extra_reach <= reach and (offset.x < 0) == facing_left:
 			return true
 	return false
 
@@ -205,7 +207,7 @@ func _enemy_in_front(reach: float) -> bool:
 func _in_range(id: String, target: Node2D) -> bool:
 	# Scratch reaches farther as it grows. Things that fly just get fatter.
 	var reach: float = attacks[id].range * (weapon_size() if id == "scratch" else 1.0)
-	return global_position.distance_to(target.global_position) <= reach
+	return _distance_to(target) <= reach
 
 
 func _attack(id: String, direction: Vector2) -> void:
@@ -327,11 +329,15 @@ func _nearest_enemy() -> Node2D:
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy.is_queued_for_deletion():
 			continue
-		var distance := global_position.distance_squared_to(enemy.global_position)
+		var distance := _distance_to(enemy)
 		if distance < best:
 			best = distance
 			nearest = enemy
 	return nearest
+
+
+func _distance_to(enemy: Node2D) -> float:
+	return global_position.distance_to(enemy.global_position) - enemy.extra_reach
 
 
 func level(id: String) -> int:
@@ -428,6 +434,16 @@ func take_damage(amount: float) -> void:
 	if is_dead:
 		hide()
 		died.emit()
+
+
+## Takes away all but this much health, even right after another hit. She is
+## safe for a moment afterwards, or the next touch would always be the end.
+func leave_with(health: float) -> void:
+	if healthbar.current_health <= health:
+		return
+	_invulnerable = 0.0
+	take_damage(healthbar.current_health - health)
+	_invulnerable = big_hit_invulnerable_time
 
 
 ## Returns false when there is nothing to heal, so the pickup can stay.

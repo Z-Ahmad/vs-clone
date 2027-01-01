@@ -349,7 +349,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 0
-columns = 3
+columns = 6
 
 [node name="Numbers" type="GridContainer" parent="HUD/GameOver/Rows/Columns/Run/Lists"]
 layout_mode = 2

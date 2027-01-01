@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/magic/enemies/ai_hand.tscn" id="5"]
 
 [sub_resource type="CircleShape2D" id="shape"]
-radius = 16.0
+radius = 32.0
 
 [node name="DataCenter" type="CharacterBody2D" groups=["enemy"]]
 collision_layer = 4
@@ -19,6 +19,7 @@ damage = 10.0
 animation_fps = 8.0
 frame_count = 9
 turns = true
+number_height = 50.0
 treat_chance = 0.14
 golden_treat_chance = 0.06
 gem_chance = 0.95
@@ -31,15 +32,13 @@ projectile_scene = ExtResource("5")
 [node name="Movement" parent="." instance=ExtResource("3")]
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture_filter = 4
-scale = Vector2(0.5, 0.5)
 texture = ExtResource("2")
 offset = Vector2(0, 9)
 hframes = 8
 vframes = 2
 
 [node name="healthbar" parent="." instance=ExtResource("4")]
-position = Vector2(-8, 29)
+position = Vector2(-8, 58)
 max_health = 180.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

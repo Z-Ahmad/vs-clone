@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/magic/enemies/night_terror.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/spider.png" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/movement/movement.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/healthbar/healthbar.tscn" id="4"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 22.0
+
+[node name="Spider" type="CharacterBody2D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 4
+motion_mode = 1
+script = ExtResource("1")
+damage = 10.0
+golden_treat_chance = 0.004
+animation_fps = 10.0
+frame_count = 8
+number_height = 26.0
+
+[node name="Movement" parent="." instance=ExtResource("3")]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+hframes = 8
+
+[node name="healthbar" parent="." instance=ExtResource("4")]
+position = Vector2(-8, 30)
+max_health = 60.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("shape")

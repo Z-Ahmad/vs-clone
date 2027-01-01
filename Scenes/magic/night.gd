@@ -13,9 +13,12 @@ const GOLD_GEM_WORTH = 12
 ## Gold gems drop this often compared to blue ones.
 const GOLD_GEM_SHARE = 0.5
 const TOOTH = preload("res://Scenes/magic/enemies/tooth.tscn")
+const SPIDER = preload("res://Scenes/magic/enemies/spider.tscn")
+const CLOCK = preload("res://Scenes/magic/enemies/clock.tscn")
 ## Tougher enemies join over time. "from" is seconds into the night, "chance"
 ## is how often a spawn is this enemy, and "limit" is how many can be alive.
 const SPECIALS = [
+	{"scene": preload("res://Scenes/magic/enemies/clown.tscn"), "from": 180.0, "chance": 0.03, "limit": 2},
 	{"scene": preload("res://Scenes/magic/enemies/data_center.tscn"), "from": 90.0, "chance": 0.08, "limit": 2},
 	{"scene": preload("res://Scenes/magic/enemies/grim_reaper.tscn"), "from": 40.0, "chance": 0.15, "limit": 4},
 ]
@@ -25,6 +28,9 @@ const CAR = preload("res://Scenes/magic/enemies/car.tscn")
 const SWARM_SPREAD = 60.0
 const SWARM_GAP = 26.0
 const CAR_ROOM = Vector2(52, 26)
+
+## How far off screen the middle of an enemy must be for all of it to be hidden.
+const HIDDEN = 64.0
 
 const CHOICES = 3
 const NAP_HEAL = 33.0
@@ -36,6 +42,10 @@ const NAP_HEAL = 33.0
 ## Seconds until spawning reaches its fastest rate.
 @export var ramp_time := 150.0
 @export var max_enemies := 150
+## Spiders take the place of this many of the teeth, from 0 to 1, starting this
+## many seconds into the night.
+@export var spider_share := 0.42
+@export var spider_from := 20.0
 ## After that, spawning keeps speeding up by this much every minute.
 @export var spawn_growth := 0.2
 ## New enemies also get this much more health every minute, on top of the last
@@ -58,6 +68,10 @@ const NAP_HEAL = 33.0
 ## Enemies left this far beyond where new ones appear are moved to the other
 ## side of the screen, so they can't be outrun for good.
 @export var straggler_margin := 40.0
+## One clock at a time, starting this many seconds into the night, and the next
+## one this long after the last is gone.
+@export var clock_from := 75.0
+@export var clock_interval := 30.0
 ## Swarms of cars speed across the screen from one side, starting this many
 ## seconds into the night and then this often.
 @export var swarm_from := 60.0
@@ -83,12 +97,15 @@ var xp := 0
 var elapsed := 0.0
 var _spawn_timer := 0.5
 var _swarm_timer := 0.0
+var _clock_timer := 0.0
+var _clock: Clock
 var _dials := {}
 
 
 func _ready() -> void:
 	Settings.load_saved()
 	_swarm_timer = swarm_from
+	_clock_timer = clock_from
 	$HUD/Safe/Hearts.setup(magic.healthbar.current_health, magic.healthbar.max_health)
 	magic.health_changed.connect(_on_health_changed)
 	magic.died.connect(_on_magic_died)
@@ -181,6 +198,12 @@ func _process(delta: float) -> void:
 	if _swarm_timer <= 0:
 		_swarm_timer = swarm_interval
 		_spawn_swarm()
+	if not is_instance_valid(_clock):
+		_clock_timer -= delta
+		if _clock_timer <= 0:
+			_clock_timer = clock_interval
+			_clock = CLOCK.instantiate()
+			_add_enemy(_clock, _spawn_spot())
 
 
 func _notification(what: int) -> void:
@@ -223,12 +246,16 @@ func _half_screen() -> Vector2:
 
 ## New enemies appear this far from Magic, always just off screen.
 func _spawn_distance() -> float:
-	return maxf(spawn_radius, _half_screen().length() + 20.0)
+	return maxf(spawn_radius, _half_screen().length() + HIDDEN)
+
+
+func _spawn_spot() -> Vector2:
+	return magic.position + Vector2.from_angle(randf() * TAU) * _spawn_distance()
 
 
 ## Moves enemies that Magic has left behind to just off screen ahead of her.
 func _move_stragglers() -> void:
-	var edge := _half_screen() + Vector2(24, 24)
+	var edge := _half_screen() + Vector2(HIDDEN, HIDDEN)
 	for enemy: Node2D in get_tree().get_nodes_in_group("enemy"):
 		if enemy is Car:
 			continue
@@ -247,7 +274,7 @@ func _spawn_enemy() -> void:
 		return
 	var enemy: NightTerror = _pick_enemy().instantiate()
 	enemy.speed_scale = enemy_speed_scale()
-	_add_enemy(enemy, magic.position + Vector2.from_angle(randf() * TAU) * _spawn_distance())
+	_add_enemy(enemy, _spawn_spot())
 
 
 func _add_enemy(enemy: NightTerror, at: Vector2) -> void:
@@ -286,7 +313,7 @@ func _pick_enemy() -> PackedScene:
 			func(enemy): return enemy.scene_file_path == special.scene.resource_path)
 		if alive.size() < special.limit:
 			return special.scene
-	return TOOTH
+	return SPIDER if elapsed >= spider_from and randf() < spider_share else TOOTH
 
 
 func _pause() -> void:

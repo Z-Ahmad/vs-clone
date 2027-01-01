@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/magic/effects/play_once.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/clock_break.png" id="2"]
+
+[node name="ClockBreak" type="Sprite2D"]
+texture = ExtResource("2")
+hframes = 8
+vframes = 2
+script = ExtResource("1")
+frame_count = 7

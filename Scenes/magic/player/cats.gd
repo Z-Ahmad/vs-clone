@@ -1,7 +1,8 @@
 class_name Cats
 ## The cats to choose from and the weapon each one starts with. "top" is where
 ## the ears begin in the sprite sheet, and "tail" is what Tail Whip swings.
-## Each level makes the cat's own "grows" stat better by "step", up to "most".
+## Each level makes the cat's own "grows" stat better by "step", up to "most"
+## (INF for no limit).
 
 const ALL = {
 	"magic": {
@@ -13,7 +14,7 @@ const ALL = {
 	},
 	"pickles": {
 		"name": "Pickles", "text": "+1% speed per level", "weapon": "bananarang",
-		"grows": "speed", "step": 0.01, "most": 0.3,
+		"grows": "speed", "step": 0.01, "most": INF,
 		"frames": preload("res://Scenes/magic/player/pickles_frames.tres"),
 		"top": 5,
 		"tail": preload("res://Sprites/magic/tail_whip.png"),

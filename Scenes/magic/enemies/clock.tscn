@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/magic/enemies/clock.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/magic/clock.png" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/movement/movement.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/gameplay-assets/healthbar/healthbar.tscn" id="4"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 40.0
+
+[node name="Clock" type="CharacterBody2D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 4
+motion_mode = 1
+script = ExtResource("1")
+movement_speed = 100.0
+gets_faster = false
+gem_chance = 1.0
+gem_value = 4
+knockback_taken = 0.6
+animation_fps = 14.0
+frame_count = 12
+number_height = 56.0
+
+[node name="Movement" parent="." instance=ExtResource("3")]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+hframes = 8
+vframes = 2
+
+[node name="healthbar" parent="." instance=ExtResource("4")]
+position = Vector2(-8, 58)
+max_health = 60.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("shape")
