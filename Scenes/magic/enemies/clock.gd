@@ -1,7 +1,7 @@
 class_name Clock
 extends NightTerror
-## Rushes at Magic. If it reaches her it breaks apart and explodes, which leaves
-## her with almost no health.
+## Rushes at Magic, pushing other enemies out of its way. If it reaches her it
+## breaks apart and explodes, which leaves her with almost no health.
 
 ## Played together, the last one on top.
 const EFFECTS = [
